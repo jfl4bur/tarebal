@@ -1,0 +1,837 @@
+{% extends 'frontend/base.html' %}
+
+{% block title %}Dashboard - Tarebal{% endblock %}
+
+{% block content %}
+<!-- Kanban Board -->
+<div class="flex-1 grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
+    <!-- Backlog Column -->
+    <div class="kanban-column rounded-lg flex flex-col">
+        <div class="flex justify-between items-center mb-4 p-4 status-backlog rounded-lg">
+            <div class="flex items-center">
+                <h3 class="font-semibold text-white">Pendientes</h3>
+                <span class="ml-2 text-white text-sm bg-red-400 px-2 py-0.5 rounded-full" id="todo-count">0</span>
+            </div>
+            <button class="text-white hover:text-gray-200">
+                <span class="material-icons">more_horiz</span>
+            </button>
+        </div>
+        <div class="space-y-4 overflow-y-auto pb-4" id="todo-column">
+            <!-- Task Cards will be loaded here -->
+        </div>
+        <button onclick="showCreateTaskModal('todo')" class="mt-auto w-full flex items-center justify-center p-2 text-[#9CA3AF] bg-[#1F2937] hover:bg-[#374151] rounded-lg transition-colors">
+            <span class="material-icons mr-1">add</span> Add card
+        </button>
+    </div>
+    
+    <!-- In Progress Column -->
+    <div class="kanban-column rounded-lg flex flex-col">
+        <div class="flex justify-between items-center mb-4 p-4 status-in-progress rounded-lg">
+            <div class="flex items-center">
+                <h3 class="font-semibold text-white">En Progreso</h3>
+                <span class="ml-2 text-white text-sm bg-yellow-400 px-2 py-0.5 rounded-full" id="in-progress-count">0</span>
+            </div>
+            <button class="text-white hover:text-gray-200">
+                <span class="material-icons">more_horiz</span>
+            </button>
+        </div>
+        <div class="space-y-4 overflow-y-auto pb-4" id="in-progress-column">
+            <!-- Task Cards will be loaded here -->
+        </div>
+        <button onclick="showCreateTaskModal('in_progress')" class="mt-auto w-full flex items-center justify-center p-2 text-[#9CA3AF] bg-[#1F2937] hover:bg-[#374151] rounded-lg transition-colors">
+            <span class="material-icons mr-1">add</span> Add card
+        </button>
+    </div>
+    
+    <!-- Review Column -->
+    <div class="kanban-column rounded-lg flex flex-col">
+        <div class="flex justify-between items-center mb-4 p-4 status-review rounded-lg">
+            <div class="flex items-center">
+                <h3 class="font-semibold text-white">En Revisión</h3>
+                <span class="ml-2 text-white text-sm bg-purple-400 px-2 py-0.5 rounded-full" id="review-count">0</span>
+            </div>
+            <button class="text-white hover:text-gray-200">
+                <span class="material-icons">more_horiz</span>
+            </button>
+        </div>
+        <div class="space-y-4 overflow-y-auto pb-4" id="review-column">
+            <!-- Task Cards will be loaded here -->
+        </div>
+        <button onclick="showCreateTaskModal('review')" class="mt-auto w-full flex items-center justify-center p-2 text-[#9CA3AF] bg-[#1F2937] hover:bg-[#374151] rounded-lg transition-colors">
+            <span class="material-icons mr-1">add</span> Add card
+        </button>
+    </div>
+    
+    <!-- Done Column -->
+    <div class="kanban-column rounded-lg flex flex-col">
+        <div class="flex justify-between items-center mb-4 p-4 status-done rounded-lg">
+            <div class="flex items-center">
+                <h3 class="font-semibold text-white">Completadas</h3>
+                <span class="ml-2 text-white text-sm bg-green-400 px-2 py-0.5 rounded-full" id="done-count">0</span>
+            </div>
+            <button class="text-white hover:text-gray-200">
+                <span class="material-icons">more_horiz</span>
+            </button>
+        </div>
+        <div class="space-y-4 overflow-y-auto pb-4" id="done-column">
+            <!-- Task Cards will be loaded here -->
+        </div>
+        <button onclick="showCreateTaskModal('done')" class="mt-auto w-full flex items-center justify-center p-2 text-[#9CA3AF] bg-[#1F2937] hover:bg-[#374151] rounded-lg transition-colors">
+            <span class="material-icons mr-1">add</span> Add card
+        </button>
+    </div>
+</div>
+
+<!-- Create Task Modal -->
+<div id="createTaskModal" class="modal fixed inset-0 z-50 hidden">
+    <div class="flex items-center justify-center min-h-screen p-4">
+        <div class="modal-content rounded-lg shadow-xl max-w-md w-full">
+            <div class="p-6">
+                <h3 class="text-lg font-semibold text-[#E0E0E0] mb-4">Crear Nueva Tarea</h3>
+                <form id="createTaskForm" class="space-y-4">
+                    <div>
+                        <label class="block text-sm font-medium text-[#D1D5DB] mb-2">Título de la Tarea</label>
+                        <input type="text" id="taskTitle" required class="w-full px-3 py-2 bg-[#1F2937] border border-[#374151] rounded-lg text-[#E0E0E0] placeholder-[#9CA3AF] focus:outline-none focus:ring-2 focus:ring-[#2563EB]">
+                    </div>
+                    <div>
+                        <label class="block text-sm font-medium text-[#D1D5DB] mb-2">Descripción</label>
+                        <textarea id="taskDescription" rows="3" class="w-full px-3 py-2 bg-[#1F2937] border border-[#374151] rounded-lg text-[#E0E0E0] placeholder-[#9CA3AF] focus:outline-none focus:ring-2 focus:ring-[#2563EB]"></textarea>
+                    </div>
+                    <div>
+                        <label class="block text-sm font-medium text-[#D1D5DB] mb-2">Proyecto</label>
+                        <select id="taskProject" required class="w-full px-3 py-2 bg-[#1F2937] border border-[#374151] rounded-lg text-[#E0E0E0] focus:outline-none focus:ring-2 focus:ring-[#2563EB]">
+                            <option value="">Seleccionar proyecto</option>
+                        </select>
+                    </div>
+                    <div class="grid grid-cols-2 gap-4">
+                        <div>
+                            <label class="block text-sm font-medium text-[#D1D5DB] mb-2">Estado</label>
+                            <select id="taskStatus" class="w-full px-3 py-2 bg-[#1F2937] border border-[#374151] rounded-lg text-[#E0E0E0] focus:outline-none focus:ring-2 focus:ring-[#2563EB]">
+                                <option value="todo">Pendiente</option>
+                                <option value="in_progress">En Progreso</option>
+                                <option value="review">En Revisión</option>
+                                <option value="done">Completada</option>
+                            </select>
+                        </div>
+                        <div>
+                            <label class="block text-sm font-medium text-[#D1D5DB] mb-2">Prioridad</label>
+                            <select id="taskPriority" class="w-full px-3 py-2 bg-[#1F2937] border border-[#374151] rounded-lg text-[#E0E0E0] focus:outline-none focus:ring-2 focus:ring-[#2563EB]">
+                                <option value="low">Baja</option>
+                                <option value="medium">Media</option>
+                                <option value="high">Alta</option>
+                                <option value="urgent">Urgente</option>
+                            </select>
+                        </div>
+                    </div>
+                    
+                    <!-- Recurring Task Options -->
+                    <div class="border-t border-[#374151] pt-4 mt-4">
+                        <div class="flex items-center justify-between mb-3">
+                            <label class="text-sm font-medium text-[#D1D5DB]">Tarea Recurrente</label>
+                            <input type="checkbox" id="isRecurring" class="w-4 h-4 text-[#2563EB] bg-[#1F2937] border-[#374151] rounded focus:ring-[#2563EB]">
+                        </div>
+                        
+                        <div id="recurringOptions" class="hidden space-y-3">
+                            <div class="grid grid-cols-2 gap-4">
+                                <div>
+                                    <label class="block text-sm font-medium text-[#D1D5DB] mb-2">Tipo de Recurrencia</label>
+                                    <select id="recurringType" class="w-full px-3 py-2 bg-[#1F2937] border border-[#374151] rounded-lg text-[#E0E0E0] focus:outline-none focus:ring-2 focus:ring-[#2563EB]">
+                                        <option value="daily">Diaria</option>
+                                        <option value="weekly">Semanal</option>
+                                        <option value="monthly">Mensual</option>
+                                        <option value="yearly">Anual</option>
+                                    </select>
+                                </div>
+                                <div>
+                                    <label class="block text-sm font-medium text-[#D1D5DB] mb-2">Intervalo</label>
+                                    <input type="number" id="recurringInterval" min="1" value="1" class="w-full px-3 py-2 bg-[#1F2937] border border-[#374151] rounded-lg text-[#E0E0E0] focus:outline-none focus:ring-2 focus:ring-[#2563EB]">
+                                </div>
+                            </div>
+                            <div>
+                                <label class="block text-sm font-medium text-[#D1D5DB] mb-2">Fecha de Vencimiento</label>
+                                <input type="datetime-local" id="taskDueDate" class="w-full px-3 py-2 bg-[#1F2937] border border-[#374151] rounded-lg text-[#E0E0E0] focus:outline-none focus:ring-2 focus:ring-[#2563EB]">
+                            </div>
+                        </div>
+                    </div>
+                    <div class="flex justify-end space-x-3">
+                        <button type="button" onclick="hideCreateTaskModal()" class="px-4 py-2 text-sm font-medium text-[#9CA3AF] hover:text-[#E0E0E0] hover:bg-[#374151] rounded-lg transition-colors">
+                            Cancelar
+                        </button>
+                        <button type="submit" class="btn-primary px-4 py-2 rounded-lg text-sm font-medium">
+                            Crear Tarea
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Edit Task Modal -->
+<div id="editTaskModal" class="modal fixed inset-0 z-50 hidden">
+    <div class="flex items-center justify-center min-h-screen p-4">
+        <div class="modal-content rounded-lg shadow-xl max-w-md w-full">
+            <div class="p-6">
+                <h3 class="text-lg font-semibold text-[#E0E0E0] mb-4">Editar Tarea</h3>
+                <form id="editTaskForm" class="space-y-4">
+                    <input type="hidden" id="editTaskId">
+                    <div>
+                        <label class="block text-sm font-medium text-[#D1D5DB] mb-2">Título de la Tarea</label>
+                        <input type="text" id="editTaskTitle" required class="w-full px-3 py-2 bg-[#1F2937] border border-[#374151] rounded-lg text-[#E0E0E0] placeholder-[#9CA3AF] focus:outline-none focus:ring-2 focus:ring-[#2563EB]">
+                    </div>
+                    <div>
+                        <label class="block text-sm font-medium text-[#D1D5DB] mb-2">Descripción</label>
+                        <textarea id="editTaskDescription" rows="3" class="w-full px-3 py-2 bg-[#1F2937] border border-[#374151] rounded-lg text-[#E0E0E0] placeholder-[#9CA3AF] focus:outline-none focus:ring-2 focus:ring-[#2563EB]"></textarea>
+                    </div>
+                    <div>
+                        <label class="block text-sm font-medium text-[#D1D5DB] mb-2">Proyecto</label>
+                        <select id="editTaskProject" required class="w-full px-3 py-2 bg-[#1F2937] border border-[#374151] rounded-lg text-[#E0E0E0] focus:outline-none focus:ring-2 focus:ring-[#2563EB]">
+                            <option value="">Seleccionar proyecto</option>
+                        </select>
+                    </div>
+                    <div class="grid grid-cols-2 gap-4">
+                        <div>
+                            <label class="block text-sm font-medium text-[#D1D5DB] mb-2">Estado</label>
+                            <select id="editTaskStatus" class="w-full px-3 py-2 bg-[#1F2937] border border-[#374151] rounded-lg text-[#E0E0E0] focus:outline-none focus:ring-2 focus:ring-[#2563EB]">
+                                <option value="todo">Pendiente</option>
+                                <option value="in_progress">En Progreso</option>
+                                <option value="review">En Revisión</option>
+                                <option value="done">Completada</option>
+                            </select>
+                        </div>
+                        <div>
+                            <label class="block text-sm font-medium text-[#D1D5DB] mb-2">Prioridad</label>
+                            <select id="editTaskPriority" class="w-full px-3 py-2 bg-[#1F2937] border border-[#374151] rounded-lg text-[#E0E0E0] focus:outline-none focus:ring-2 focus:ring-[#2563EB]">
+                                <option value="low">Baja</option>
+                                <option value="medium">Media</option>
+                                <option value="high">Alta</option>
+                                <option value="urgent">Urgente</option>
+                            </select>
+                        </div>
+                    </div>
+                    
+                    <!-- Recurring Task Options for Edit -->
+                    <div class="border-t border-[#374151] pt-4 mt-4">
+                        <div class="flex items-center justify-between mb-3">
+                            <label class="text-sm font-medium text-[#D1D5DB]">Tarea Recurrente</label>
+                            <input type="checkbox" id="editIsRecurring" class="w-4 h-4 text-[#2563EB] bg-[#1F2937] border-[#374151] rounded focus:ring-[#2563EB]">
+                        </div>
+                        
+                        <div id="editRecurringOptions" class="hidden space-y-3">
+                            <div class="grid grid-cols-2 gap-4">
+                                <div>
+                                    <label class="block text-sm font-medium text-[#D1D5DB] mb-2">Tipo de Recurrencia</label>
+                                    <select id="editRecurringType" class="w-full px-3 py-2 bg-[#1F2937] border border-[#374151] rounded-lg text-[#E0E0E0] focus:outline-none focus:ring-2 focus:ring-[#2563EB]">
+                                        <option value="daily">Diaria</option>
+                                        <option value="weekly">Semanal</option>
+                                        <option value="monthly">Mensual</option>
+                                        <option value="yearly">Anual</option>
+                                    </select>
+                                </div>
+                                <div>
+                                    <label class="block text-sm font-medium text-[#D1D5DB] mb-2">Intervalo</label>
+                                    <input type="number" id="editRecurringInterval" min="1" value="1" class="w-full px-3 py-2 bg-[#1F2937] border border-[#374151] rounded-lg text-[#E0E0E0] focus:outline-none focus:ring-2 focus:ring-[#2563EB]">
+                                </div>
+                            </div>
+                            <div>
+                                <label class="block text-sm font-medium text-[#D1D5DB] mb-2">Fecha de Vencimiento</label>
+                                <input type="datetime-local" id="editTaskDueDate" class="w-full px-3 py-2 bg-[#1F2937] border border-[#374151] rounded-lg text-[#E0E0E0] focus:outline-none focus:ring-2 focus:ring-[#2563EB]">
+                            </div>
+                        </div>
+                    </div>
+                    <div class="flex justify-end space-x-3">
+                        <button type="button" onclick="hideEditTaskModal()" class="px-4 py-2 text-sm font-medium text-[#9CA3AF] hover:text-[#E0E0E0] hover:bg-[#374151] rounded-lg transition-colors">
+                            Cancelar
+                        </button>
+                        <button type="submit" class="btn-primary px-4 py-2 rounded-lg text-sm font-medium">
+                            Guardar Cambios
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Edit Task Modal -->
+<div id="editTaskModal" class="modal fixed inset-0 z-50 hidden">
+    <div class="flex items-center justify-center min-h-screen p-4">
+        <div class="modal-content rounded-lg shadow-xl max-w-md w-full">
+            <div class="p-6">
+                <h3 class="text-lg font-semibold text-[#E0E0E0] mb-4">Editar Tarea</h3>
+                <form id="editTaskForm" class="space-y-4">
+                    <input type="hidden" id="editTaskId">
+                    <div>
+                        <label class="block text-sm font-medium text-[#D1D5DB] mb-2">Título de la Tarea</label>
+                        <input type="text" id="editTaskTitle" required class="w-full px-3 py-2 bg-[#1F2937] border border-[#374151] rounded-lg text-[#E0E0E0] placeholder-[#9CA3AF] focus:outline-none focus:ring-2 focus:ring-[#2563EB]">
+                    </div>
+                    <div>
+                        <label class="block text-sm font-medium text-[#D1D5DB] mb-2">Descripción</label>
+                        <textarea id="editTaskDescription" rows="3" class="w-full px-3 py-2 bg-[#1F2937] border border-[#374151] rounded-lg text-[#E0E0E0] placeholder-[#9CA3AF] focus:outline-none focus:ring-2 focus:ring-[#2563EB]"></textarea>
+                    </div>
+                    <div>
+                        <label class="block text-sm font-medium text-[#D1D5DB] mb-2">Proyecto</label>
+                        <select id="editTaskProject" required class="w-full px-3 py-2 bg-[#1F2937] border border-[#374151] rounded-lg text-[#E0E0E0] focus:outline-none focus:ring-2 focus:ring-[#2563EB]">
+                            <option value="">Seleccionar proyecto</option>
+                        </select>
+                    </div>
+                    <div class="grid grid-cols-2 gap-4">
+                        <div>
+                            <label class="block text-sm font-medium text-[#D1D5DB] mb-2">Estado</label>
+                            <select id="editTaskStatus" class="w-full px-3 py-2 bg-[#1F2937] border border-[#374151] rounded-lg text-[#E0E0E0] focus:outline-none focus:ring-2 focus:ring-[#2563EB]">
+                                <option value="todo">Pendiente</option>
+                                <option value="in_progress">En Progreso</option>
+                                <option value="review">En Revisión</option>
+                                <option value="done">Completada</option>
+                            </select>
+                        </div>
+                        <div>
+                            <label class="block text-sm font-medium text-[#D1D5DB] mb-2">Prioridad</label>
+                            <select id="editTaskPriority" class="w-full px-3 py-2 bg-[#1F2937] border border-[#374151] rounded-lg text-[#E0E0E0] focus:outline-none focus:ring-2 focus:ring-[#2563EB]">
+                                <option value="low">Baja</option>
+                                <option value="medium">Media</option>
+                                <option value="high">Alta</option>
+                                <option value="urgent">Urgente</option>
+                            </select>
+                        </div>
+                    </div>
+                    
+                    <!-- Recurring Task Options for Edit -->
+                    <div class="border-t border-[#374151] pt-4 mt-4">
+                        <div class="flex items-center justify-between mb-3">
+                            <label class="text-sm font-medium text-[#D1D5DB]">Tarea Recurrente</label>
+                            <input type="checkbox" id="editIsRecurring" class="w-4 h-4 text-[#2563EB] bg-[#1F2937] border-[#374151] rounded focus:ring-[#2563EB]">
+                        </div>
+                        
+                        <div id="editRecurringOptions" class="hidden space-y-3">
+                            <div class="grid grid-cols-2 gap-4">
+                                <div>
+                                    <label class="block text-sm font-medium text-[#D1D5DB] mb-2">Tipo de Recurrencia</label>
+                                    <select id="editRecurringType" class="w-full px-3 py-2 bg-[#1F2937] border border-[#374151] rounded-lg text-[#E0E0E0] focus:outline-none focus:ring-2 focus:ring-[#2563EB]">
+                                        <option value="daily">Diaria</option>
+                                        <option value="weekly">Semanal</option>
+                                        <option value="monthly">Mensual</option>
+                                        <option value="yearly">Anual</option>
+                                    </select>
+                                </div>
+                                <div>
+                                    <label class="block text-sm font-medium text-[#D1D5DB] mb-2">Intervalo</label>
+                                    <input type="number" id="editRecurringInterval" min="1" value="1" class="w-full px-3 py-2 bg-[#1F2937] border border-[#374151] rounded-lg text-[#E0E0E0] focus:outline-none focus:ring-2 focus:ring-[#2563EB]">
+                                </div>
+                            </div>
+                            <div>
+                                <label class="block text-sm font-medium text-[#D1D5DB] mb-2">Fecha de Vencimiento</label>
+                                <input type="datetime-local" id="editTaskDueDate" class="w-full px-3 py-2 bg-[#1F2937] border border-[#374151] rounded-lg text-[#E0E0E0] focus:outline-none focus:ring-2 focus:ring-[#2563EB]">
+                            </div>
+                        </div>
+                    </div>
+                    <div class="flex justify-end space-x-3">
+                        <button type="button" onclick="hideEditTaskModal()" class="px-4 py-2 text-sm font-medium text-[#9CA3AF] hover:text-[#E0E0E0] hover:bg-[#374151] rounded-lg transition-colors">
+                            Cancelar
+                        </button>
+                        <button type="submit" class="btn-primary px-4 py-2 rounded-lg text-sm font-medium">
+                            Guardar Cambios
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+let allTasks = [];
+let allProjects = [];
+
+// Load dashboard data
+async function loadDashboardData() {
+    try {
+        const [tasksResponse, projectsResponse] = await Promise.all([
+            apiGet('/tasks/'),
+            apiGet('/projects/')
+        ]);
+        
+        if (tasksResponse && projectsResponse) {
+            allTasks = tasksResponse.results || tasksResponse;
+            allProjects = projectsResponse.results || projectsResponse;
+            
+            console.log('Dashboard data loaded:', { allTasks, allProjects });
+            
+            populateKanbanBoard();
+            populateProjectSelect();
+        }
+    } catch (error) {
+        console.error('Error loading dashboard data:', error);
+        showModal('Error', 'Error al cargar los datos del dashboard');
+    }
+}
+
+// Populate Kanban board with real data
+function populateKanbanBoard() {
+    const statusColumns = {
+        'todo': { container: 'todo-column', count: 'todo-count' },
+        'in_progress': { container: 'in-progress-column', count: 'in-progress-count' },
+        'review': { container: 'review-column', count: 'review-count' },
+        'done': { container: 'done-column', count: 'done-count' }
+    };
+    
+    // Clear all columns
+    Object.values(statusColumns).forEach(column => {
+        document.getElementById(column.container).innerHTML = '';
+        document.getElementById(column.count).textContent = '0';
+    });
+    
+    // Group tasks by status
+    const tasksByStatus = {
+        'todo': [],
+        'in_progress': [],
+        'review': [],
+        'done': []
+    };
+    
+    allTasks.forEach(task => {
+        if (tasksByStatus[task.status]) {
+            tasksByStatus[task.status].push(task);
+        }
+    });
+    
+    // Populate each column
+    Object.entries(tasksByStatus).forEach(([status, tasks]) => {
+        const column = statusColumns[status];
+        if (column) {
+            const container = document.getElementById(column.container);
+            const countElement = document.getElementById(column.count);
+            
+            countElement.textContent = tasks.length;
+            
+            if (tasks.length === 0) {
+                container.innerHTML = `
+                    <div class="text-center py-8 text-[#9CA3AF]">
+                        <span class="material-icons text-2xl mb-2">inbox</span>
+                        <p class="text-sm">Sin tareas</p>
+                    </div>
+                `;
+            } else {
+                container.innerHTML = tasks.map(task => createTaskCard(task)).join('');
+                // Habilitar drag & drop
+                enableDragAndDrop(container, status);
+            }
+        }
+    });
+}
+
+// Create task card HTML
+function createTaskCard(task) {
+    const project = allProjects.find(p => p.id === task.project);
+    const projectName = project ? project.name : 'Sin proyecto';
+    
+    // Check if task is recurring - must be explicitly marked as recurring AND have a pattern
+    const isRecurring = task.is_recurring === true && task.recurring_pattern && Object.keys(task.recurring_pattern).length > 0;
+    const recurringInfo = task.recurring_summary;
+    
+    return `
+        <div class="card p-4 rounded-lg" data-task-id="${task.id}" draggable="true">
+            <div class="flex justify-between items-start mb-2">
+                <p class="font-semibold text-[#E0E0E0]">${task.title}</p>
+                <div class="flex items-center space-x-1">
+                    ${isRecurring ? '<span class="material-icons text-[#2563EB] text-xs" title="Tarea recurrente">sync</span>' : ''}
+                    <button onclick="editTask('${task.id}')" class="text-[#9CA3AF] hover:text-[#2563EB] transition-colors text-xs">
+                        <span class="material-icons text-sm">edit</span>
+                    </button>
+                    <button onclick="deleteTask('${task.id}')" class="text-[#9CA3AF] hover:text-[#EF4444] transition-colors text-xs">
+                        <span class="material-icons text-sm">delete</span>
+                    </button>
+                </div>
+            </div>
+            <p class="text-sm text-[#9CA3AF] mb-4">${task.description || 'Sin descripción'}</p>
+            
+            ${isRecurring && recurringInfo ? `
+                <div class="mb-3 p-2 bg-[#1F2937] rounded-lg border border-[#374151]">
+                    <div class="flex items-center text-xs text-[#2563EB]">
+                        <span class="material-icons mr-1 text-sm">sync</span>
+                        <span>Recurrencia ${recurringInfo.type} cada ${recurringInfo.interval} ${recurringInfo.type === 'diaria' ? 'día(s)' : recurringInfo.type === 'semanal' ? 'semana(s)' : recurringInfo.type === 'mensual' ? 'mes(es)' : 'año(s)'}</span>
+                    </div>
+                    ${recurringInfo.next_due ? `
+                        <div class="text-xs text-[#9CA3AF] mt-1">
+                            Próxima: ${new Date(recurringInfo.next_due).toLocaleDateString()}
+                        </div>
+                    ` : ''}
+                </div>
+            ` : ''}
+            
+            <div class="w-full bg-[#374151] rounded-full h-1 mb-4">
+                <div class="bg-[#2563EB] h-1 rounded-full" style="width: ${Math.floor(Math.random() * 100)}%"></div>
+            </div>
+            
+            <div class="flex items-center text-sm text-[#9CA3AF] mb-4">
+                <span class="material-icons text-base mr-1">calendar_today</span>
+                <span>${task.due_date ? new Date(task.due_date).toLocaleDateString() : 'Sin fecha'}</span>
+            </div>
+            
+            <div class="flex items-center justify-between">
+                <div class="flex -space-x-2">
+                    <div class="w-8 h-8 bg-[#2563EB] rounded-full border-2 border-[#1F2937]"></div>
+                    <div class="w-8 h-8 bg-[#10B981] rounded-full border-2 border-[#1F2937]"></div>
+                    <div class="w-8 h-8 bg-[#8B5CF6] rounded-full border-2 border-[#1F2937]"></div>
+                </div>
+                <div class="flex items-center text-[#9CA3AF] text-sm">
+                    <span class="material-icons text-base mr-1">attachment</span> 2
+                    <span class="material-icons text-base ml-2 mr-1">chat_bubble_outline</span> 3
+                </div>
+            </div>
+            
+            ${isRecurring ? `
+                <div class="mt-3 pt-3 border-t border-[#374151]">
+                    <button onclick="completeRecurringTask('${task.id}')" class="w-full px-3 py-1 bg-[#10B981] hover:bg-[#059669] text-white text-xs rounded transition-colors">
+                        <span class="material-icons mr-1 text-sm">check</span>Completar y Crear Siguiente
+                    </button>
+                </div>
+            ` : `
+                ${task.status !== 'done' ? `
+                <div class=\"mt-3 pt-3 border-t border-[#374151]\">
+                    <button onclick=\"completeTask('${task.id}')\" class=\"w-full px-3 py-1 bg-[#2563EB] hover:bg-[#1D4ED8] text-white text-xs rounded transition-colors\">
+                        <span class=\"material-icons mr-1 text-sm\">check_circle</span>Completar
+                    </button>
+                </div>
+                ` : ''}
+            `}
+        </div>
+    `;
+}
+
+// Populate project select
+function populateProjectSelect() {
+    const select = document.getElementById('taskProject');
+    const editSelect = document.getElementById('editTaskProject');
+    
+    [select, editSelect].forEach(selectElement => {
+        if (selectElement) {
+            selectElement.innerHTML = '<option value="">Seleccionar proyecto</option>';
+            
+            allProjects.forEach(project => {
+                const option = document.createElement('option');
+                option.value = project.id;
+                option.textContent = project.name;
+                selectElement.appendChild(option);
+            });
+        }
+    });
+}
+
+// Helper functions
+function getPriorityClass(priority) {
+    const classes = {
+        'low': 'priority-low',
+        'medium': 'priority-medium',
+        'high': 'priority-high',
+        'urgent': 'priority-high'
+    };
+    return classes[priority] || 'priority-medium';
+}
+
+function getPriorityText(priority) {
+    const texts = {
+        'low': 'Baja',
+        'medium': 'Media',
+        'high': 'Alta',
+        'urgent': 'Urgente'
+    };
+    return texts[priority] || priority;
+}
+
+// Modal functions
+function showCreateTaskModal(defaultStatus = 'todo') {
+    document.getElementById('createTaskModal').classList.remove('hidden');
+    document.getElementById('taskStatus').value = defaultStatus;
+}
+
+function hideCreateTaskModal() {
+    document.getElementById('createTaskModal').classList.add('hidden');
+    document.getElementById('createTaskForm').reset();
+}
+
+function showEditTaskModal(taskId) {
+    const task = allTasks.find(t => t.id === taskId);
+    if (!task) {
+        showModal('Error', 'Tarea no encontrada');
+        return;
+    }
+    
+    // Populate form fields
+    document.getElementById('editTaskId').value = task.id;
+    document.getElementById('editTaskTitle').value = task.title;
+    document.getElementById('editTaskDescription').value = task.description || '';
+    document.getElementById('editTaskProject').value = task.project || '';
+    document.getElementById('editTaskStatus').value = task.status;
+    document.getElementById('editTaskPriority').value = task.priority;
+    
+    // Handle recurring task fields
+    const isRecurring = task.is_recurring === true && task.recurring_pattern && Object.keys(task.recurring_pattern).length > 0;
+    document.getElementById('editIsRecurring').checked = isRecurring;
+    
+    if (isRecurring && task.recurring_pattern) {
+        document.getElementById('editRecurringType').value = task.recurring_pattern.type || 'daily';
+        document.getElementById('editRecurringInterval').value = task.recurring_pattern.interval || 1;
+        document.getElementById('editRecurringOptions').classList.remove('hidden');
+    } else {
+        document.getElementById('editRecurringOptions').classList.add('hidden');
+    }
+    
+    // Set due date if exists
+    if (task.due_date) {
+        const dueDate = new Date(task.due_date);
+        const localDateTime = new Date(dueDate.getTime() - dueDate.getTimezoneOffset() * 60000).toISOString().slice(0, 16);
+        document.getElementById('editTaskDueDate').value = localDateTime;
+    } else {
+        document.getElementById('editTaskDueDate').value = '';
+    }
+    
+    document.getElementById('editTaskModal').classList.remove('hidden');
+}
+
+function hideEditTaskModal() {
+    document.getElementById('editTaskModal').classList.add('hidden');
+    document.getElementById('editTaskForm').reset();
+}
+
+// Toggle recurring options for create modal
+document.getElementById('isRecurring').addEventListener('change', function() {
+    const recurringOptions = document.getElementById('recurringOptions');
+    if (this.checked) {
+        recurringOptions.classList.remove('hidden');
+    } else {
+        recurringOptions.classList.add('hidden');
+    }
+});
+
+// Toggle recurring options for edit modal
+document.getElementById('editIsRecurring').addEventListener('change', function() {
+    const recurringOptions = document.getElementById('editRecurringOptions');
+    if (this.checked) {
+        recurringOptions.classList.remove('hidden');
+    } else {
+        recurringOptions.classList.add('hidden');
+    }
+});
+
+// Handle create task form submission
+async function handleCreateTaskFormSubmit(event) {
+    event.preventDefault();
+    
+    const formData = {
+        title: document.getElementById('taskTitle').value,
+        description: document.getElementById('taskDescription').value,
+        project: document.getElementById('taskProject').value,
+        status: document.getElementById('taskStatus').value,
+        priority: document.getElementById('taskPriority').value
+    };
+    
+    // Add recurring task data if enabled
+    const isRecurring = document.getElementById('isRecurring').checked;
+    if (isRecurring) {
+        formData.is_recurring = true;
+        formData.recurring_pattern = {
+            type: document.getElementById('recurringType').value,
+            interval: parseInt(document.getElementById('recurringInterval').value)
+        };
+        formData.due_date = document.getElementById('taskDueDate').value;
+        
+        // Use recurring endpoint
+        try {
+            const response = await apiPost('/tasks/create_recurring/', formData);
+            if (response) {
+                hideCreateTaskModal();
+                loadDashboardData();
+                showSuccessMessage('Tarea recurrente creada exitosamente');
+            }
+        } catch (error) {
+            console.error('Error creating recurring task:', error);
+            showErrorMessage('Error al crear tarea recurrente');
+        }
+    } else {
+        // Use regular endpoint
+        try {
+            const response = await apiPost('/tasks/', formData);
+            if (response) {
+                hideCreateTaskModal();
+                loadDashboardData();
+                showSuccessMessage('Tarea creada exitosamente');
+            }
+        } catch (error) {
+            console.error('Error creating task:', error);
+            showErrorMessage('Error al crear tarea');
+        }
+    }
+}
+
+// Handle edit task form submission
+async function handleEditTaskFormSubmit(event) {
+    event.preventDefault();
+    
+    const taskId = document.getElementById('editTaskId').value;
+    const formData = {
+        title: document.getElementById('editTaskTitle').value,
+        description: document.getElementById('editTaskDescription').value,
+        project: document.getElementById('editTaskProject').value,
+        status: document.getElementById('editTaskStatus').value,
+        priority: document.getElementById('editTaskPriority').value
+    };
+    
+    // Add recurring task data if enabled
+    const isRecurring = document.getElementById('editIsRecurring').checked;
+    if (isRecurring) {
+        formData.is_recurring = true;
+        formData.recurring_pattern = {
+            type: document.getElementById('editRecurringType').value,
+            interval: parseInt(document.getElementById('editRecurringInterval').value)
+        };
+        formData.due_date = document.getElementById('editTaskDueDate').value;
+    } else {
+        formData.is_recurring = false;
+        formData.recurring_pattern = {};
+    }
+    
+    try {
+        const response = await apiPut(`/tasks/${taskId}/`, formData);
+        if (response) {
+            hideEditTaskModal();
+            loadDashboardData();
+            showSuccessMessage('Tarea actualizada exitosamente');
+        }
+    } catch (error) {
+        console.error('Error updating task:', error);
+        showErrorMessage('Error al actualizar tarea');
+    }
+}
+
+// Form handlers
+document.getElementById('createTaskForm').addEventListener('submit', handleCreateTaskFormSubmit);
+document.getElementById('editTaskForm').addEventListener('submit', handleEditTaskFormSubmit);
+
+// Task actions
+function editTask(taskId) {
+    showEditTaskModal(taskId);
+}
+
+function deleteTask(taskId) {
+    showConfirmModal(
+        'Eliminar Tarea',
+        '¿Estás seguro de que quieres eliminar esta tarea? Se moverá a la papelera de reciclaje.',
+        () => performDeleteTask(taskId)
+    );
+}
+
+async function performDeleteTask(taskId) {
+    if (typeof hideConfirmModal === 'function') hideConfirmModal();
+    try {
+        const result = await apiDelete(`/tasks/${taskId}/`);
+        console.log('Delete task result:', result);
+        
+        if (result && (result.success || result.message)) {
+            showModal('Éxito', 'Tarea eliminada exitosamente');
+            setTimeout(() => {
+                hideModal();
+                loadDashboardData();
+            }, 2000);
+        } else {
+            showModal('Error', 'Error al eliminar la tarea');
+        }
+    } catch (error) {
+        console.error('Delete task error:', error);
+        showModal('Error', 'Error al eliminar la tarea: ' + error.message);
+    }
+}
+
+// Success and error message functions
+function showSuccessMessage(message) {
+    showModal('Éxito', message);
+    setTimeout(() => { try { hideModal(); } catch(e){} }, 1200);
+}
+
+function showErrorMessage(message) {
+    showModal('Error', message);
+}
+
+// Complete recurring task
+async function completeRecurringTask(taskId) {
+    try {
+        const response = await apiPost(`/tasks/${taskId}/complete_recurring/`, {});
+        if (response) {
+            loadDashboardData();
+            showSuccessMessage('Tarea recurrente completada y próxima instancia creada');
+        }
+    } catch (error) {
+        console.error('Error completing recurring task:', error);
+        showErrorMessage('Error al completar tarea recurrente');
+    }
+}
+
+// Completar tarea no recurrente
+async function completeTask(taskId) {
+    try {
+        const response = await apiPost(`/tasks/${taskId}/complete/`, {});
+        if (response) {
+            loadDashboardData();
+            showSuccessMessage('Tarea completada');
+        }
+    } catch (error) {
+        console.error('Error completing task:', error);
+        showErrorMessage('Error al completar tarea');
+    }
+}
+
+// Initialize
+document.addEventListener('DOMContentLoaded', function() {
+    loadDashboardData();
+    // Preparar contenedores como zonas de drop
+    ['todo-column','in-progress-column','review-column','done-column'].forEach(id => {
+        const el = document.getElementById(id);
+        if (el) enableDragAndDrop(el);
+    });
+});
+
+// Drag & Drop
+function enableDragAndDrop(container) {
+    container.addEventListener('dragover', (e) => {
+        e.preventDefault();
+        container.classList.add('ring', 'ring-[#2563EB]/40');
+    });
+    container.addEventListener('dragleave', () => {
+        container.classList.remove('ring', 'ring-[#2563EB]/40');
+    });
+    container.addEventListener('drop', async (e) => {
+        e.preventDefault();
+        container.classList.remove('ring', 'ring-[#2563EB]/40');
+        const taskId = e.dataTransfer.getData('text/plain');
+        if (!taskId) return;
+        const newStatus = container.id === 'todo-column' ? 'todo'
+                        : container.id === 'in-progress-column' ? 'in_progress'
+                        : container.id === 'review-column' ? 'review'
+                        : container.id === 'done-column' ? 'done'
+                        : null;
+        if (!newStatus) return;
+        try {
+            const resp = await apiPost(`/tasks/${taskId}/set_status/`, { status: newStatus });
+            if (resp) {
+                // Actualizar en memoria y refrescar tablero
+                const idx = allTasks.findIndex(t => t.id === taskId);
+                if (idx >= 0) allTasks[idx] = resp;
+                populateKanbanBoard();
+                showSuccessMessage('Estado actualizado');
+            }
+        } catch (err) {
+            console.error('Error al mover tarjeta:', err);
+            showErrorMessage('No se pudo mover la tarjeta');
+        }
+    });
+
+    // Delegar dragstart en tarjetas
+    container.addEventListener('dragstart', (e) => {
+        const card = e.target.closest('[data-task-id]');
+        if (!card) return;
+        e.dataTransfer.setData('text/plain', card.getAttribute('data-task-id'));
+        e.dataTransfer.effectAllowed = 'move';
+    });
+}
+</script>
+{% endblock %} 

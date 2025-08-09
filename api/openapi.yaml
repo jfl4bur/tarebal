@@ -1,0 +1,698 @@
+openapi: 3.0.3
+info:
+  title: Tarebal API (MVP)
+  version: 0.1.0
+  description: |
+    Contrato inicial del MVP de Tarebal. Cubre autenticación, proyectos, tareas,
+    papelera, comentarios y adjuntos. Este contrato permite implementar backend y
+    frontend en paralelo y facilita mocks.
+
+servers:
+  - url: http://127.0.0.1:7000/api
+    description: Desarrollo local
+
+tags:
+  - name: Auth
+  - name: Projects
+  - name: Tasks
+  - name: Trash
+  - name: Comments
+  - name: Attachments
+
+security:
+  - bearerAuth: []
+
+paths:
+  /auth/token/login:
+    post:
+      tags: [Auth]
+      summary: Iniciar sesión y obtener token
+      description: Endpoint futuro. En desarrollo actual se usa Basic Auth.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                email:
+                  type: string
+                  format: email
+                password:
+                  type: string
+              required: [email, password]
+            examples:
+              default:
+                value: { email: "user@example.com", password: "secret" }
+      responses:
+        '200':
+          description: Token emitido
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  token:
+                    type: string
+                    example: "abcdef123456"
+        '401': { $ref: '#/components/responses/UnauthorizedError' }
+
+  /auth/token/logout:
+    post:
+      tags: [Auth]
+      summary: Cerrar sesión
+      responses:
+        '204': { description: Logout correcto }
+        '401': { $ref: '#/components/responses/UnauthorizedError' }
+
+  /projects/:
+    get:
+      tags: [Projects]
+      summary: Listar proyectos
+      responses:
+        '200':
+          description: Lista de proyectos
+          content:
+            application/json:
+              schema:
+                type: array
+                items: { $ref: '#/components/schemas/Project' }
+    post:
+      tags: [Projects]
+      summary: Crear proyecto
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/ProjectCreate' }
+            examples:
+              default:
+                value: { name: "Restaurant Web App", status: "active" }
+      responses:
+        '201': { description: Creado, content: { application/json: { schema: { $ref: '#/components/schemas/Project' } } } }
+        '400': { $ref: '#/components/responses/ValidationError' }
+
+  /projects/{id}/:
+    parameters:
+      - $ref: '#/components/parameters/IdParam'
+    get:
+      tags: [Projects]
+      summary: Obtener proyecto
+      responses:
+        '200': { description: OK, content: { application/json: { schema: { $ref: '#/components/schemas/Project' } } } }
+        '404': { $ref: '#/components/responses/NotFound' }
+
+  /projects/{id}/collaborators/:
+    get:
+      tags: [Projects]
+      summary: Listar colaboradores del proyecto (solo owner)
+      parameters: [ { $ref: '#/components/parameters/IdParam' } ]
+      responses:
+        '200': { description: OK }
+        '403': { $ref: '#/components/responses/UnauthorizedError' }
+    post:
+      tags: [Projects]
+      summary: Añadir/actualizar colaborador (solo owner)
+      parameters: [ { $ref: '#/components/parameters/IdParam' } ]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                user: { type: string, description: UUID del usuario }
+                email: { type: string, format: email }
+                permission: { type: string, enum: [owner, admin, editor, viewer], default: viewer }
+      responses:
+        '200': { description: OK }
+        '201': { description: Creado }
+        '403': { $ref: '#/components/responses/UnauthorizedError' }
+    delete:
+      tags: [Projects]
+      summary: Eliminar colaborador (solo owner)
+      parameters: [ { $ref: '#/components/parameters/IdParam' } ]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                user: { type: string }
+                email: { type: string, format: email }
+      responses:
+        '204': { description: Eliminado }
+        '403': { $ref: '#/components/responses/UnauthorizedError' }
+    put:
+      tags: [Projects]
+      summary: Reemplazar proyecto
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/ProjectUpdate' }
+      responses:
+        '200': { description: OK, content: { application/json: { schema: { $ref: '#/components/schemas/Project' } } } }
+        '400': { $ref: '#/components/responses/ValidationError' }
+        '404': { $ref: '#/components/responses/NotFound' }
+    patch:
+      tags: [Projects]
+      summary: Actualizar parcialmente proyecto
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/ProjectUpdate' }
+      responses:
+        '200': { description: OK, content: { application/json: { schema: { $ref: '#/components/schemas/Project' } } } }
+        '404': { $ref: '#/components/responses/NotFound' }
+    delete:
+      tags: [Projects]
+      summary: Borrar (soft delete) proyecto
+      responses:
+        '204': { description: Borrado (soft) }
+        '404': { $ref: '#/components/responses/NotFound' }
+
+  /projects/{id}/restore/:
+    post:
+      tags: [Projects]
+      summary: Restaurar proyecto
+      parameters:
+        - $ref: '#/components/parameters/IdParam'
+      responses:
+        '200': { description: Restaurado, content: { application/json: { schema: { $ref: '#/components/schemas/Project' } } } }
+        '404': { $ref: '#/components/responses/NotFound' }
+
+  /projects/{id}/permanent/:
+    delete:
+      tags: [Projects]
+      summary: Borrado permanente del proyecto
+      parameters:
+        - $ref: '#/components/parameters/IdParam'
+      responses:
+        '204': { description: Eliminado totalmente }
+        '404': { $ref: '#/components/responses/NotFound' }
+
+  /tasks/:
+    get:
+      tags: [Tasks]
+      summary: Listar tareas
+      parameters:
+        - in: query
+          name: project
+          schema: { type: integer }
+          description: Filtrar por id de proyecto
+      responses:
+        '200':
+          description: Lista de tareas
+          content:
+            application/json:
+              schema:
+                type: array
+                items: { $ref: '#/components/schemas/Task' }
+    post:
+      tags: [Tasks]
+      summary: Crear tarea
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/TaskCreate' }
+            examples:
+              daily:
+                value:
+                  project: 1
+                  title: "Revisar emails diarios"
+                  description: "Bandeja de entrada"
+                  priority: "high"
+                  due_date: "2025-08-10T09:00:00Z"
+                  is_recurring: true
+                  recurring_pattern: { freq: "daily", interval: 1 }
+      responses:
+        '201': { description: Creado, content: { application/json: { schema: { $ref: '#/components/schemas/Task' } } } }
+        '400': { $ref: '#/components/responses/ValidationError' }
+
+  /tasks/{id}/:
+    parameters:
+      - $ref: '#/components/parameters/IdParam'
+    get:
+      tags: [Tasks]
+      summary: Obtener tarea
+      responses:
+        '200': { description: OK, content: { application/json: { schema: { $ref: '#/components/schemas/Task' } } } }
+        '404': { $ref: '#/components/responses/NotFound' }
+    put:
+      tags: [Tasks]
+      summary: Reemplazar tarea
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/TaskUpdate' }
+      responses:
+        '200': { description: OK, content: { application/json: { schema: { $ref: '#/components/schemas/Task' } } } }
+        '400': { $ref: '#/components/responses/ValidationError' }
+        '404': { $ref: '#/components/responses/NotFound' }
+    patch:
+      tags: [Tasks]
+      summary: Actualizar parcialmente tarea
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/TaskUpdate' }
+      responses:
+        '200': { description: OK, content: { application/json: { schema: { $ref: '#/components/schemas/Task' } } } }
+        '404': { $ref: '#/components/responses/NotFound' }
+    delete:
+      tags: [Tasks]
+      summary: Borrar (soft delete) tarea
+      responses:
+        '204': { description: Borrado (soft) }
+        '404': { $ref: '#/components/responses/NotFound' }
+
+  /tasks/{id}/complete/:
+    post:
+      tags: [Tasks]
+      summary: Marcar tarea como completada
+      parameters:
+        - $ref: '#/components/parameters/IdParam'
+      responses:
+        '200': { description: OK, content: { application/json: { schema: { $ref: '#/components/schemas/Task' } } } }
+        '404': { $ref: '#/components/responses/NotFound' }
+
+  /tasks/{id}/set_status/:
+    post:
+      tags: [Tasks]
+      summary: Cambio rápido de estado para Kanban
+      parameters: [ { $ref: '#/components/parameters/IdParam' } ]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                status: { type: string, enum: [todo, in_progress, review, done, cancelled] }
+              required: [status]
+      responses:
+        '200': { description: OK }
+        '400': { $ref: '#/components/responses/ValidationError' }
+
+  /tasks/{id}/complete_recurring/:
+    post:
+      tags: [Tasks]
+      summary: Completar tarea recurrente y crear la siguiente
+      parameters:
+        - $ref: '#/components/parameters/IdParam'
+      responses:
+        '200': { description: OK, content: { application/json: { schema: { $ref: '#/components/schemas/Task' } } } }
+        '404': { $ref: '#/components/responses/NotFound' }
+
+  /tasks/{id}/restore/:
+    post:
+      tags: [Tasks]
+      summary: Restaurar tarea
+      parameters:
+        - $ref: '#/components/parameters/IdParam'
+      responses:
+        '200': { description: Restaurada, content: { application/json: { schema: { $ref: '#/components/schemas/Task' } } } }
+        '404': { $ref: '#/components/responses/NotFound' }
+
+  /tasks/{id}/permanent/:
+    delete:
+      tags: [Tasks]
+      summary: Borrado permanente de tarea
+      parameters:
+        - $ref: '#/components/parameters/IdParam'
+      responses:
+        '204': { description: Eliminada totalmente }
+        '404': { $ref: '#/components/responses/NotFound' }
+
+  /tasks/{id}/comments/:
+    get:
+      tags: [Comments]
+      summary: Listar comentarios de una tarea
+      parameters:
+        - $ref: '#/components/parameters/IdParam'
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: array
+                items: { $ref: '#/components/schemas/Comment' }
+    post:
+      tags: [Comments]
+      summary: Crear comentario
+      parameters:
+        - $ref: '#/components/parameters/IdParam'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/CommentCreate' }
+      responses:
+        '201': { description: Creado, content: { application/json: { schema: { $ref: '#/components/schemas/Comment' } } } }
+
+  /tasks/{id}/comments/{comment_id}/:
+    delete:
+      tags: [Comments]
+      summary: Eliminar comentario
+      parameters:
+        - $ref: '#/components/parameters/IdParam'
+        - in: path
+          name: comment_id
+          required: true
+          schema: { type: string }
+      responses:
+        '204': { description: Eliminado }
+        '404': { $ref: '#/components/responses/NotFound' }
+
+  /tasks/{id}/attachments/:
+    get:
+      tags: [Attachments]
+      summary: Listar adjuntos de una tarea
+      parameters:
+        - $ref: '#/components/parameters/IdParam'
+      responses:
+        '200': { description: OK, content: { application/json: { schema: { type: array, items: { $ref: '#/components/schemas/Attachment' } } } } }
+    post:
+      tags: [Attachments]
+      summary: Subir adjunto a una tarea
+      parameters:
+        - $ref: '#/components/parameters/IdParam'
+      requestBody:
+        required: true
+        content:
+          multipart/form-data:
+            schema:
+              type: object
+              properties:
+                file:
+                  type: string
+                  format: binary
+      responses:
+        '201': { description: Subido, content: { application/json: { schema: { $ref: '#/components/schemas/Attachment' } } } }
+
+  /tasks/{id}/attachments/{attachment_id}/:
+    delete:
+      tags: [Attachments]
+      summary: Eliminar adjunto
+      parameters:
+        - $ref: '#/components/parameters/IdParam'
+        - in: path
+          name: attachment_id
+          required: true
+          schema: { type: string }
+      responses:
+        '204': { description: Eliminado }
+        '404': { $ref: '#/components/responses/NotFound' }
+
+  /trash/:
+  /sync/initial/:
+    get:
+      tags: [Sync]
+      summary: Snapshot inicial para bootstrap del cliente
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  tasks: { type: array, items: { $ref: '#/components/schemas/Task' } }
+                  projects: { type: array, items: { $ref: '#/components/schemas/Project' } }
+                  versions:
+                    type: array
+                    items: { type: object, properties: { model_name: { type: string }, object_id: { type: string, format: uuid }, version: { type: integer } } }
+                  last_operation_id: { type: string, format: uuid, nullable: true }
+
+  /sync/changes/:
+    get:
+      tags: [Sync]
+      summary: Cambios desde un token/última operación
+      parameters:
+        - in: query
+          name: since
+          required: false
+          schema: { type: string, format: uuid }
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  tasks: { type: array, items: { $ref: '#/components/schemas/Task' } }
+                  projects: { type: array, items: { $ref: '#/components/schemas/Project' } }
+                  since: { type: string, format: uuid, nullable: true }
+                  versions:
+                    type: array
+                    items: { type: object, properties: { model_name: { type: string }, object_id: { type: string, format: uuid }, version: { type: integer } } }
+                  last_operation_id: { type: string, format: uuid, nullable: true }
+
+  /sync/operations/:
+    post:
+      tags: [Sync]
+      summary: Procesa un lote de operaciones de cliente
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                client_id: { type: string, format: uuid }
+                operations:
+                  type: array
+                  items:
+                    type: object
+                    properties:
+                      operation_type: { type: string, enum: [create, update, delete] }
+                      model_name: { type: string, enum: [tasks.Task, projects.Project] }
+                      object_id: { type: string, format: uuid }
+                      data: { type: object }
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  results:
+                    type: array
+                    items:
+                      type: object
+                      properties:
+                        client_object_id: { type: string }
+                        model_name: { type: string }
+                        operation_type: { type: string }
+                        status: { type: string }
+                        detail:
+                          type: object
+                          properties:
+                            server_id: { type: string, format: uuid }
+                            version: { type: integer }
+                  errors: { type: array, items: { type: object } }
+                  updated_objects:
+                    type: object
+                    properties:
+                      tasks: { type: array, items: { $ref: '#/components/schemas/Task' } }
+                      projects: { type: array, items: { $ref: '#/components/schemas/Project' } }
+                  last_operation_id: { type: string, format: uuid, nullable: true }
+
+  /sync/state/:
+    get:
+      tags: [Sync]
+      summary: Estado de sincronización de un cliente
+      parameters:
+        - in: query
+          name: client_id
+          required: true
+          schema: { type: string, format: uuid }
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  client_id: { type: string, format: uuid }
+                  last_sync_at: { type: string, format: date-time }
+                  last_operation_id: { type: string, format: uuid, nullable: true }
+    get:
+      tags: [Trash]
+      summary: Listar elementos en papelera (tareas y proyectos)
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/TrashResponse' }
+
+components:
+  securitySchemes:
+    bearerAuth:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT
+
+  parameters:
+    IdParam:
+      in: path
+      name: id
+      required: true
+      schema: { type: integer }
+
+  responses:
+    UnauthorizedError:
+      description: No autorizado
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/Error'
+          examples:
+            default:
+              value: { detail: "Authentication credentials were not provided." }
+    NotFound:
+      description: No encontrado
+      content:
+        application/json:
+          schema: { $ref: '#/components/schemas/Error' }
+          examples:
+            default: { value: { detail: "Not found." } }
+    ValidationError:
+      description: Error de validación
+      content:
+        application/json:
+          schema:
+            type: object
+            properties:
+              detail: { oneOf: [ { type: string }, { type: array, items: { type: string } } ] }
+
+  schemas:
+    Project:
+      type: object
+      properties:
+        id: { type: string, format: uuid }
+        name: { type: string }
+        status: { type: string, enum: [active, completed, on_hold, cancelled] }
+        created_at: { type: string, format: date-time }
+        updated_at: { type: string, format: date-time }
+        deleted_at: { type: string, format: date-time, nullable: true }
+      required: [id, name, status]
+
+    ProjectCreate:
+      type: object
+      properties:
+        name: { type: string }
+        status: { type: string, enum: [active, completed, on_hold, cancelled], default: active }
+      required: [name]
+
+    ProjectUpdate:
+      type: object
+      properties:
+        name: { type: string }
+        status: { type: string, enum: [active, completed, on_hold, cancelled] }
+
+    Task:
+      type: object
+      properties:
+        id: { type: string, format: uuid }
+        project: { type: string, format: uuid }
+        title: { type: string }
+        description: { type: string, nullable: true }
+        priority: { type: string, enum: [low, medium, high, urgent], default: low }
+        due_date: { type: string, format: date-time, nullable: true }
+        tags:
+          type: array
+          items: { type: string }
+        parent: { type: string, format: uuid, nullable: true }
+        is_recurring: { type: boolean, default: false }
+        recurring_pattern:
+          type: object
+          properties:
+            freq: { type: string, enum: [daily, weekly, monthly, yearly] }
+            interval: { type: integer, minimum: 1, default: 1 }
+            byweekday: { type: array, items: { type: integer, minimum: 0, maximum: 6 } }
+          additionalProperties: true
+          nullable: true
+        next_due_date: { type: string, format: date-time, nullable: true }
+        deleted_at: { type: string, format: date-time, nullable: true }
+        created_at: { type: string, format: date-time }
+        updated_at: { type: string, format: date-time }
+      required: [id, project, title]
+
+    TaskCreate:
+      type: object
+      properties:
+        project: { type: string, format: uuid }
+        title: { type: string }
+        description: { type: string }
+        priority: { type: string, enum: [low, medium, high, urgent] }
+        due_date: { type: string, format: date-time }
+        tags: { type: array, items: { type: string } }
+        parent: { type: string, format: uuid }
+        is_recurring: { type: boolean }
+        recurring_pattern: { $ref: '#/components/schemas/Task/properties/recurring_pattern' }
+      required: [project, title]
+
+    TaskUpdate:
+      type: object
+      properties:
+        title: { type: string }
+        description: { type: string }
+        priority: { type: string, enum: [low, medium, high, urgent] }
+        due_date: { type: string, format: date-time }
+        tags: { type: array, items: { type: string } }
+        parent: { type: string, format: uuid, nullable: true }
+        is_recurring: { type: boolean }
+        recurring_pattern: { $ref: '#/components/schemas/Task/properties/recurring_pattern' }
+
+    Comment:
+      type: object
+      properties:
+        id: { type: integer }
+        task: { type: integer }
+        author: { type: string }
+        content: { type: string }
+        created_at: { type: string, format: date-time }
+
+    CommentCreate:
+      type: object
+      properties:
+        content: { type: string }
+      required: [content]
+
+    Attachment:
+      type: object
+      properties:
+        id: { type: integer }
+        task: { type: integer }
+        filename: { type: string }
+        url: { type: string, format: uri }
+        size: { type: integer }
+
+    TrashResponse:
+      type: object
+      properties:
+        tasks:
+          type: array
+          items: { $ref: '#/components/schemas/Task' }
+        projects:
+          type: array
+          items: { $ref: '#/components/schemas/Project' }
+
+    Error:
+      type: object
+      properties:
+        detail: { oneOf: [ { type: string }, { type: array, items: { type: string } } ] }
+
+

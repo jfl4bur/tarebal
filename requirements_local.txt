@@ -1,0 +1,42 @@
+# Django y REST Framework
+Django==4.2.7
+djangorestframework==3.14.0
+django-cors-headers==4.3.1
+django-filter==23.3
+
+# Autenticación JWT
+djangorestframework-simplejwt==5.3.0
+
+# Utilidades
+python-decouple==3.8
+Pillow>=10.1.0
+click==8.1.7
+requests==2.31.0
+rich==13.7.0
+
+# Documentación API
+drf-spectacular==0.26.5
+drf-spectacular-sidecar==2025.8.1
+
+# Base de datos (SQLite para desarrollo)
+# psycopg2-binary==2.9.7  # Solo para PostgreSQL en producción
+
+# Notificaciones (opcional)
+django-notifications-hq==1.8.3
+
+# Búsqueda (opcional)
+django-haystack==3.2.1
+
+# Tareas en segundo plano (opcional)
+celery==5.3.4
+redis==5.0.1
+
+# Testing
+pytest==7.4.3
+pytest-django==4.7.0
+factory-boy==3.3.0
+
+# Desarrollo
+black==23.11.0
+flake8==6.1.0
+isort==5.12.0 

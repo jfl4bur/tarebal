@@ -1,0 +1,825 @@
+{% extends 'frontend/base.html' %}
+
+{% block title %}Tareas - Tarebal{% endblock %}
+
+{% block content %}
+<!-- Header -->
+<div class="flex items-center justify-between mb-6">
+    <h2 class="text-2xl font-bold text-[#E0E0E0]">Tareas</h2>
+    <button onclick="showCreateTaskModal()" class="btn-primary px-4 py-2 rounded-lg text-sm font-medium flex items-center">
+        <span class="material-icons mr-2">add</span>
+        Nueva Tarea
+    </button>
+</div>
+
+<!-- Tasks Grid -->
+<div id="tasksContainer" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6">
+    <!-- Tasks will be loaded here -->
+</div>
+
+<!-- Create Task Modal -->
+<div id="createTaskModal" class="modal fixed inset-0 z-50 hidden">
+    <div class="flex items-center justify-center min-h-screen p-4">
+        <div class="modal-content rounded-lg shadow-xl max-w-md w-full">
+            <div class="p-6">
+                <h3 class="text-lg font-semibold text-[#E0E0E0] mb-4">Crear Nueva Tarea</h3>
+                <form id="createTaskForm" class="space-y-4">
+                    <div>
+                        <label class="block text-sm font-medium text-[#D1D5DB] mb-2">Título de la Tarea</label>
+                        <input type="text" id="taskTitle" required class="w-full px-3 py-2 bg-[#1F2937] border border-[#374151] rounded-lg text-[#E0E0E0] placeholder-[#9CA3AF] focus:outline-none focus:ring-2 focus:ring-[#2563EB]">
+                    </div>
+                    <div>
+                        <label class="block text-sm font-medium text-[#D1D5DB] mb-2">Descripción</label>
+                        <textarea id="taskDescription" rows="3" class="w-full px-3 py-2 bg-[#1F2937] border border-[#374151] rounded-lg text-[#E0E0E0] placeholder-[#9CA3AF] focus:outline-none focus:ring-2 focus:ring-[#2563EB]"></textarea>
+                    </div>
+                    <div>
+                        <label class="block text-sm font-medium text-[#D1D5DB] mb-2">Proyecto</label>
+                        <select id="taskProject" required class="w-full px-3 py-2 bg-[#1F2937] border border-[#374151] rounded-lg text-[#E0E0E0] focus:outline-none focus:ring-2 focus:ring-[#2563EB]">
+                            <option value="">Seleccionar proyecto</option>
+                        </select>
+                    </div>
+                    <div class="grid grid-cols-2 gap-4">
+                        <div>
+                            <label class="block text-sm font-medium text-[#D1D5DB] mb-2">Estado</label>
+                            <select id="taskStatus" class="w-full px-3 py-2 bg-[#1F2937] border border-[#374151] rounded-lg text-[#E0E0E0] focus:outline-none focus:ring-2 focus:ring-[#2563EB]">
+                                <option value="todo">Pendiente</option>
+                                <option value="in_progress">En Progreso</option>
+                                <option value="review">En Revisión</option>
+                                <option value="done">Completada</option>
+                            </select>
+                        </div>
+                        <div>
+                            <label class="block text-sm font-medium text-[#D1D5DB] mb-2">Prioridad</label>
+                            <select id="taskPriority" class="w-full px-3 py-2 bg-[#1F2937] border border-[#374151] rounded-lg text-[#E0E0E0] focus:outline-none focus:ring-2 focus:ring-[#2563EB]">
+                                <option value="low">Baja</option>
+                                <option value="medium">Media</option>
+                                <option value="high">Alta</option>
+                                <option value="urgent">Urgente</option>
+                            </select>
+                        </div>
+                    </div>
+                    
+                    <!-- Recurring Task Options -->
+                    <div class="border-t border-[#374151] pt-4 mt-4">
+                        <div class="flex items-center justify-between mb-3">
+                            <label class="text-sm font-medium text-[#D1D5DB]">Tarea Recurrente</label>
+                            <input type="checkbox" id="isRecurring" class="w-4 h-4 text-[#2563EB] bg-[#1F2937] border-[#374151] rounded focus:ring-[#2563EB]">
+                        </div>
+                        
+                        <div id="recurringOptions" class="hidden space-y-3">
+                            <div class="grid grid-cols-2 gap-4">
+                                <div>
+                                    <label class="block text-sm font-medium text-[#D1D5DB] mb-2">Tipo de Recurrencia</label>
+                                    <select id="recurringType" class="w-full px-3 py-2 bg-[#1F2937] border border-[#374151] rounded-lg text-[#E0E0E0] focus:outline-none focus:ring-2 focus:ring-[#2563EB]">
+                                        <option value="daily">Diaria</option>
+                                        <option value="weekly">Semanal</option>
+                                        <option value="monthly">Mensual</option>
+                                        <option value="yearly">Anual</option>
+                                    </select>
+                                </div>
+                                <div>
+                                    <label class="block text-sm font-medium text-[#D1D5DB] mb-2">Intervalo</label>
+                                    <input type="number" id="recurringInterval" min="1" value="1" class="w-full px-3 py-2 bg-[#1F2937] border border-[#374151] rounded-lg text-[#E0E0E0] focus:outline-none focus:ring-2 focus:ring-[#2563EB]">
+                                </div>
+                            </div>
+                            <div>
+                                <label class="block text-sm font-medium text-[#D1D5DB] mb-2">Fecha de Vencimiento</label>
+                                <input type="datetime-local" id="taskDueDate" class="w-full px-3 py-2 bg-[#1F2937] border border-[#374151] rounded-lg text-[#E0E0E0] focus:outline-none focus:ring-2 focus:ring-[#2563EB]">
+                            </div>
+                        </div>
+                    </div>
+                    <div class="flex justify-end space-x-3">
+                        <button type="button" onclick="hideCreateTaskModal()" class="px-4 py-2 text-sm font-medium text-[#9CA3AF] hover:text-[#E0E0E0] hover:bg-[#374151] rounded-lg transition-colors">
+                            Cancelar
+                        </button>
+                        <button type="submit" class="btn-primary px-4 py-2 rounded-lg text-sm font-medium">
+                            Crear Tarea
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Edit Task Modal -->
+<div id="editTaskModal" class="modal fixed inset-0 z-50 hidden">
+    <div class="flex items-center justify-center min-h-screen p-4">
+        <div class="modal-content rounded-lg shadow-xl max-w-md w-full">
+            <div class="p-6">
+                <h3 class="text-lg font-semibold text-[#E0E0E0] mb-4">Editar Tarea</h3>
+                <form id="editTaskForm" class="space-y-4">
+                    <input type="hidden" id="editTaskId">
+                    <div>
+                        <label class="block text-sm font-medium text-[#D1D5DB] mb-2">Título de la Tarea</label>
+                        <input type="text" id="editTaskTitle" required class="w-full px-3 py-2 bg-[#1F2937] border border-[#374151] rounded-lg text-[#E0E0E0] placeholder-[#9CA3AF] focus:outline-none focus:ring-2 focus:ring-[#2563EB]">
+                    </div>
+                    <div>
+                        <label class="block text-sm font-medium text-[#D1D5DB] mb-2">Descripción</label>
+                        <textarea id="editTaskDescription" rows="3" class="w-full px-3 py-2 bg-[#1F2937] border border-[#374151] rounded-lg text-[#E0E0E0] placeholder-[#9CA3AF] focus:outline-none focus:ring-2 focus:ring-[#2563EB]"></textarea>
+                    </div>
+                    <div>
+                        <label class="block text-sm font-medium text-[#D1D5DB] mb-2">Proyecto</label>
+                        <select id="editTaskProject" required class="w-full px-3 py-2 bg-[#1F2937] border border-[#374151] rounded-lg text-[#E0E0E0] focus:outline-none focus:ring-2 focus:ring-[#2563EB]">
+                            <option value="">Seleccionar proyecto</option>
+                        </select>
+                    </div>
+                    <div class="grid grid-cols-2 gap-4">
+                        <div>
+                            <label class="block text-sm font-medium text-[#D1D5DB] mb-2">Estado</label>
+                            <select id="editTaskStatus" class="w-full px-3 py-2 bg-[#1F2937] border border-[#374151] rounded-lg text-[#E0E0E0] focus:outline-none focus:ring-2 focus:ring-[#2563EB]">
+                                <option value="todo">Pendiente</option>
+                                <option value="in_progress">En Progreso</option>
+                                <option value="review">En Revisión</option>
+                                <option value="done">Completada</option>
+                            </select>
+                        </div>
+                        <div>
+                            <label class="block text-sm font-medium text-[#D1D5DB] mb-2">Prioridad</label>
+                            <select id="editTaskPriority" class="w-full px-3 py-2 bg-[#1F2937] border border-[#374151] rounded-lg text-[#E0E0E0] focus:outline-none focus:ring-2 focus:ring-[#2563EB]">
+                                <option value="low">Baja</option>
+                                <option value="medium">Media</option>
+                                <option value="high">Alta</option>
+                                <option value="urgent">Urgente</option>
+                            </select>
+                        </div>
+                    </div>
+                    
+                    <!-- Recurring Task Options for Edit -->
+                    <div class="border-t border-[#374151] pt-4 mt-4">
+                        <div class="flex items-center justify-between mb-3">
+                            <label class="text-sm font-medium text-[#D1D5DB]">Tarea Recurrente</label>
+                            <input type="checkbox" id="editIsRecurring" class="w-4 h-4 text-[#2563EB] bg-[#1F2937] border-[#374151] rounded focus:ring-[#2563EB]">
+                        </div>
+                        
+                        <div id="editRecurringOptions" class="hidden space-y-3">
+                            <div class="grid grid-cols-2 gap-4">
+                                <div>
+                                    <label class="block text-sm font-medium text-[#D1D5DB] mb-2">Tipo de Recurrencia</label>
+                                    <select id="editRecurringType" class="w-full px-3 py-2 bg-[#1F2937] border border-[#374151] rounded-lg text-[#E0E0E0] focus:outline-none focus:ring-2 focus:ring-[#2563EB]">
+                                        <option value="daily">Diaria</option>
+                                        <option value="weekly">Semanal</option>
+                                        <option value="monthly">Mensual</option>
+                                        <option value="yearly">Anual</option>
+                                    </select>
+                                </div>
+                                <div>
+                                    <label class="block text-sm font-medium text-[#D1D5DB] mb-2">Intervalo</label>
+                                    <input type="number" id="editRecurringInterval" min="1" value="1" class="w-full px-3 py-2 bg-[#1F2937] border border-[#374151] rounded-lg text-[#E0E0E0] focus:outline-none focus:ring-2 focus:ring-[#2563EB]">
+                                </div>
+                            </div>
+                            <div>
+                                <label class="block text-sm font-medium text-[#D1D5DB] mb-2">Fecha de Vencimiento</label>
+                                <input type="datetime-local" id="editTaskDueDate" class="w-full px-3 py-2 bg-[#1F2937] border border-[#374151] rounded-lg text-[#E0E0E0] focus:outline-none focus:ring-2 focus:ring-[#2563EB]">
+                            </div>
+                        </div>
+                    </div>
+                    <div class="flex justify-end space-x-3">
+                        <button type="button" onclick="hideEditTaskModal()" class="px-4 py-2 text-sm font-medium text-[#9CA3AF] hover:text-[#E0E0E0] hover:bg-[#374151] rounded-lg transition-colors">
+                            Cancelar
+                        </button>
+                        <button type="submit" class="btn-primary px-4 py-2 rounded-lg text-sm font-medium">
+                            Guardar Cambios
+                        </button>
+                    </div>
+                </form>
+
+                <!-- Comentarios -->
+                <div class="mt-6 border-t border-[#374151] pt-4">
+                    <div class="flex items-center justify-between mb-3">
+                        <h4 class="text-sm font-semibold text-[#E0E0E0]">Comentarios</h4>
+                        <span id="commentsCountBadge" class="text-xs text-[#9CA3AF]"></span>
+                    </div>
+                    <div id="taskCommentsList" class="space-y-3 max-h-56 overflow-y-auto pr-1">
+                        <!-- comentarios -->
+                    </div>
+                    <div class="mt-3 flex items-center space-x-2">
+                        <input id="newCommentInput" type="text" placeholder="Escribe un comentario..." class="flex-1 px-3 py-2 bg-[#1F2937] border border-[#374151] rounded-lg text-[#E0E0E0] placeholder-[#9CA3AF] focus:outline-none focus:ring-2 focus:ring-[#2563EB]">
+                        <button type="button" onclick="addNewComment()" class="px-3 py-2 bg-[#2563EB] hover:bg-[#1D4ED8] text-white rounded-lg text-sm">Añadir</button>
+                    </div>
+                </div>
+
+                <!-- Adjuntos (UI mínima) -->
+                <div class="mt-6 border-t border-[#374151] pt-4">
+                    <div class="flex items-center justify-between mb-3">
+                        <h4 class="text-sm font-semibold text-[#E0E0E0]">Adjuntos</h4>
+                        <span id="attachmentsCountBadge" class="text-xs text-[#9CA3AF]"></span>
+                    </div>
+                    <div id="taskAttachmentsList" class="space-y-2 mb-3 max-h-40 overflow-y-auto pr-1"></div>
+                    <div class="flex items-center space-x-2">
+                        <input id="newAttachmentInput" type="file" class="text-sm text-[#D1D5DB]">
+                        <button type="button" onclick="uploadAttachment()" class="px-3 py-2 bg-[#2563EB] hover:bg-[#1D4ED8] text-white rounded-lg text-sm">Subir</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+let allTasks = [];
+let allProjects = [];
+let currentEditingTaskId = null;
+
+// Load tasks data
+async function loadTasksData() {
+    try {
+        const [tasksResponse, projectsResponse] = await Promise.all([
+            apiGet('/tasks/'),
+            apiGet('/projects/')
+        ]);
+        
+        if (tasksResponse && projectsResponse) {
+            allTasks = tasksResponse.results || tasksResponse;
+            allProjects = projectsResponse.results || projectsResponse;
+            
+            displayTasks();
+            populateProjectSelect();
+        }
+    } catch (error) {
+        console.error('Error loading tasks:', error);
+        showModal('Error', 'Error al cargar las tareas');
+    }
+}
+
+// Display tasks in grid
+function displayTasks() {
+    const container = document.getElementById('tasksContainer');
+    
+    if (allTasks.length === 0) {
+        container.innerHTML = `
+            <div class="col-span-full text-center py-12">
+                <span class="material-icons text-4xl text-[#9CA3AF] mb-4">task</span>
+                <h3 class="text-lg font-medium text-[#E0E0E0] mb-2">No hay tareas</h3>
+                <p class="text-[#9CA3AF]">Crea tu primera tarea para comenzar</p>
+            </div>
+        `;
+        return;
+    }
+    
+    container.innerHTML = allTasks.map(task => createTaskCard(task)).join('');
+}
+
+// Create task card HTML
+function createTaskCard(task) {
+    const project = allProjects.find(p => p.id === task.project);
+    const projectName = project ? project.name : 'Sin proyecto';
+    
+    // Check if task is recurring
+    const isRecurring = task.is_recurring === true && task.recurring_pattern && Object.keys(task.recurring_pattern).length > 0;
+    const recurringInfo = task.recurring_summary;
+    
+    return `
+        <div class="card p-6 rounded-lg" data-task-id="${task.id}">
+            <div class="flex justify-between items-start mb-4">
+                <div class="flex-1">
+                    <h3 class="text-lg font-semibold text-[#E0E0E0] mb-2">${task.title}</h3>
+                    <p class="text-sm text-[#9CA3AF] mb-3">${task.description || 'Sin descripción'}</p>
+                    <div class="flex items-center space-x-2 mb-4">
+                        <span class="text-xs font-medium px-2 py-1 rounded ${getPriorityClass(task.priority)}">${getPriorityText(task.priority)}</span>
+                        <span class="text-xs font-medium px-2 py-1 rounded ${getStatusClass(task.status)}">${getStatusText(task.status)}</span>
+                        ${isRecurring ? '<span class="material-icons text-[#2563EB] text-xs" title="Tarea recurrente">sync</span>' : ''}
+                    </div>
+                </div>
+                <div class="flex items-center space-x-1">
+                    <button onclick="editTask('${task.id}')" class="text-[#9CA3AF] hover:text-[#2563EB] transition-colors">
+                        <span class="material-icons text-sm">edit</span>
+                    </button>
+                    <button onclick="deleteTask('${task.id}')" class="text-[#9CA3AF] hover:text-[#EF4444] transition-colors">
+                        <span class="material-icons text-sm">delete</span>
+                    </button>
+                </div>
+            </div>
+            
+            ${isRecurring && recurringInfo ? `
+                <div class="mb-3 p-2 bg-[#1F2937] rounded-lg border border-[#374151]">
+                    <div class="flex items-center text-xs text-[#2563EB]">
+                        <span class="material-icons mr-1 text-sm">sync</span>
+                        <span>Recurrencia ${recurringInfo.type} cada ${recurringInfo.interval} ${recurringInfo.type === 'diaria' ? 'día(s)' : recurringInfo.type === 'semanal' ? 'semana(s)' : recurringInfo.type === 'mensual' ? 'mes(es)' : 'año(s)'}</span>
+                    </div>
+                    ${recurringInfo.next_due ? `
+                        <div class="text-xs text-[#9CA3AF] mt-1">
+                            Próxima: ${new Date(recurringInfo.next_due).toLocaleDateString()}
+                        </div>
+                    ` : ''}
+                </div>
+            ` : ''}
+            
+            <div class="flex items-center justify-between text-sm text-[#9CA3AF]">
+                <span>Proyecto: ${projectName}</span>
+                <span>${task.due_date ? new Date(task.due_date).toLocaleDateString() : 'Sin fecha'}</span>
+            </div>
+
+            ${isRecurring ? `
+                <div class="mt-3 pt-3 border-t border-[#374151]">
+                    <button onclick="completeRecurringTask('${task.id}')" class="w-full px-3 py-1 bg-[#10B981] hover:bg-[#059669] text-white text-xs rounded transition-colors">
+                        <span class="material-icons mr-1 text-sm">check</span>Completar y Crear Siguiente
+                    </button>
+                </div>
+            ` : `
+                ${task.status !== 'done' ? `
+                <div class=\"mt-3 pt-3 border-t border-[#374151]\">
+                    <button onclick=\"completeTask('${task.id}')\" class=\"w-full px-3 py-1 bg-[#2563EB] hover:bg-[#1D4ED8] text-white text-xs rounded transition-colors\">
+                        <span class=\"material-icons mr-1 text-sm\">check_circle</span>Completar
+                    </button>
+                </div>
+                ` : ''}
+            `}
+        </div>
+    `;
+}
+
+// Populate project select
+function populateProjectSelect() {
+    const select = document.getElementById('taskProject');
+    const editSelect = document.getElementById('editTaskProject');
+    
+    [select, editSelect].forEach(selectElement => {
+        if (selectElement) {
+            selectElement.innerHTML = '<option value="">Seleccionar proyecto</option>';
+            
+            allProjects.forEach(project => {
+                const option = document.createElement('option');
+                option.value = project.id;
+                option.textContent = project.name;
+                selectElement.appendChild(option);
+            });
+        }
+    });
+}
+
+// Helper functions
+function getPriorityClass(priority) {
+    const classes = {
+        'low': 'priority-low',
+        'medium': 'priority-medium',
+        'high': 'priority-high',
+        'urgent': 'priority-high'
+    };
+    return classes[priority] || 'priority-medium';
+}
+
+function getPriorityText(priority) {
+    const texts = {
+        'low': 'Baja',
+        'medium': 'Media',
+        'high': 'Alta',
+        'urgent': 'Urgente'
+    };
+    return texts[priority] || priority;
+}
+
+function getStatusClass(status) {
+    const classes = {
+        'todo': 'bg-[#EF4444] text-white',
+        'in_progress': 'bg-[#EAB308] text-white',
+        'review': 'bg-[#8B5CF6] text-white',
+        'done': 'bg-[#10B981] text-white'
+    };
+    return classes[status] || 'bg-[#6B7280] text-white';
+}
+
+function getStatusText(status) {
+    const texts = {
+        'todo': 'Pendiente',
+        'in_progress': 'En Progreso',
+        'review': 'En Revisión',
+        'done': 'Completada'
+    };
+    return texts[status] || status;
+}
+
+// Modal functions
+function showCreateTaskModal() {
+    document.getElementById('createTaskModal').classList.remove('hidden');
+}
+
+function hideCreateTaskModal() {
+    document.getElementById('createTaskModal').classList.add('hidden');
+    document.getElementById('createTaskForm').reset();
+}
+
+function showEditTaskModal(taskId) {
+    const task = allTasks.find(t => t.id === taskId);
+    if (!task) {
+        showModal('Error', 'Tarea no encontrada');
+        return;
+    }
+    currentEditingTaskId = task.id;
+    
+    // Populate form fields
+    document.getElementById('editTaskId').value = task.id;
+    document.getElementById('editTaskTitle').value = task.title;
+    document.getElementById('editTaskDescription').value = task.description || '';
+    document.getElementById('editTaskProject').value = task.project || '';
+    document.getElementById('editTaskStatus').value = task.status;
+    document.getElementById('editTaskPriority').value = task.priority;
+    
+    // Handle recurring task fields
+    const isRecurring = task.is_recurring === true && task.recurring_pattern && Object.keys(task.recurring_pattern).length > 0;
+    document.getElementById('editIsRecurring').checked = isRecurring;
+    
+    if (isRecurring && task.recurring_pattern) {
+        document.getElementById('editRecurringType').value = task.recurring_pattern.type || 'daily';
+        document.getElementById('editRecurringInterval').value = task.recurring_pattern.interval || 1;
+        document.getElementById('editRecurringOptions').classList.remove('hidden');
+    } else {
+        document.getElementById('editRecurringOptions').classList.add('hidden');
+    }
+    
+    // Set due date if exists
+    if (task.due_date) {
+        const dueDate = new Date(task.due_date);
+        const localDateTime = new Date(dueDate.getTime() - dueDate.getTimezoneOffset() * 60000).toISOString().slice(0, 16);
+        document.getElementById('editTaskDueDate').value = localDateTime;
+    } else {
+        document.getElementById('editTaskDueDate').value = '';
+    }
+    
+    document.getElementById('editTaskModal').classList.remove('hidden');
+
+    // Cargar comentarios
+    loadTaskComments(task.id);
+    // Cargar adjuntos
+    loadTaskAttachments(task.id);
+}
+
+function hideEditTaskModal() {
+    document.getElementById('editTaskModal').classList.add('hidden');
+    document.getElementById('editTaskForm').reset();
+    document.getElementById('taskCommentsList').innerHTML = '';
+    document.getElementById('newCommentInput').value = '';
+    document.getElementById('taskAttachmentsList').innerHTML = '';
+    const fileInput = document.getElementById('newAttachmentInput');
+    if (fileInput) fileInput.value = '';
+    currentEditingTaskId = null;
+}
+
+// Toggle recurring options for create modal
+document.getElementById('isRecurring').addEventListener('change', function() {
+    const recurringOptions = document.getElementById('recurringOptions');
+    if (this.checked) {
+        recurringOptions.classList.remove('hidden');
+    } else {
+        recurringOptions.classList.add('hidden');
+    }
+});
+
+// Toggle recurring options for edit modal
+document.getElementById('editIsRecurring').addEventListener('change', function() {
+    const recurringOptions = document.getElementById('editRecurringOptions');
+    if (this.checked) {
+        recurringOptions.classList.remove('hidden');
+    } else {
+        recurringOptions.classList.add('hidden');
+    }
+});
+
+// Handle create task form submission
+async function handleCreateTaskFormSubmit(event) {
+    event.preventDefault();
+    
+    const formData = {
+        title: document.getElementById('taskTitle').value,
+        description: document.getElementById('taskDescription').value,
+        project: document.getElementById('taskProject').value,
+        status: document.getElementById('taskStatus').value,
+        priority: document.getElementById('taskPriority').value
+    };
+    
+    // Add recurring task data if enabled
+    const isRecurring = document.getElementById('isRecurring').checked;
+    if (isRecurring) {
+        formData.is_recurring = true;
+        formData.recurring_pattern = {
+            type: document.getElementById('recurringType').value,
+            interval: parseInt(document.getElementById('recurringInterval').value)
+        };
+        formData.due_date = document.getElementById('taskDueDate').value;
+        
+        // Use recurring endpoint
+        try {
+            const response = await apiPost('/tasks/create_recurring/', formData);
+            if (response) {
+                hideCreateTaskModal();
+                loadTasksData();
+                showSuccessMessage('Tarea recurrente creada exitosamente');
+            }
+        } catch (error) {
+            console.error('Error creating recurring task:', error);
+            showErrorMessage('Error al crear tarea recurrente');
+        }
+    } else {
+        // Use regular endpoint
+        try {
+            const response = await apiPost('/tasks/', formData);
+            if (response) {
+                hideCreateTaskModal();
+                loadTasksData();
+                showSuccessMessage('Tarea creada exitosamente');
+            }
+        } catch (error) {
+            console.error('Error creating task:', error);
+            showErrorMessage('Error al crear tarea');
+        }
+    }
+}
+
+// Handle edit task form submission
+async function handleEditTaskFormSubmit(event) {
+    event.preventDefault();
+    
+    const taskId = document.getElementById('editTaskId').value;
+    const formData = {
+        title: document.getElementById('editTaskTitle').value,
+        description: document.getElementById('editTaskDescription').value,
+        project: document.getElementById('editTaskProject').value,
+        status: document.getElementById('editTaskStatus').value,
+        priority: document.getElementById('editTaskPriority').value
+    };
+    
+    // Add recurring task data if enabled
+    const isRecurring = document.getElementById('editIsRecurring').checked;
+    if (isRecurring) {
+        formData.is_recurring = true;
+        formData.recurring_pattern = {
+            type: document.getElementById('editRecurringType').value,
+            interval: parseInt(document.getElementById('editRecurringInterval').value)
+        };
+        formData.due_date = document.getElementById('editTaskDueDate').value;
+    } else {
+        formData.is_recurring = false;
+        formData.recurring_pattern = {};
+    }
+    
+    try {
+        const response = await apiPut(`/tasks/${taskId}/`, formData);
+        if (response) {
+            hideEditTaskModal();
+            loadTasksData();
+            showSuccessMessage('Tarea actualizada exitosamente');
+        }
+    } catch (error) {
+        console.error('Error updating task:', error);
+        showErrorMessage('Error al actualizar tarea');
+    }
+}
+
+// Form handlers
+document.getElementById('createTaskForm').addEventListener('submit', handleCreateTaskFormSubmit);
+document.getElementById('editTaskForm').addEventListener('submit', handleEditTaskFormSubmit);
+
+// Task actions
+function editTask(taskId) {
+    showEditTaskModal(taskId);
+}
+
+function deleteTask(taskId) {
+    showConfirmModal(
+        'Eliminar Tarea',
+        '¿Estás seguro de que quieres eliminar esta tarea? Se moverá a la papelera de reciclaje.',
+        () => performDeleteTask(taskId)
+    );
+}
+
+async function performDeleteTask(taskId) {
+    // Cerrar el modal de confirmación al confirmar
+    if (typeof hideConfirmModal === 'function') hideConfirmModal();
+    try {
+        const result = await apiDelete(`/tasks/${taskId}/`);
+        console.log('Delete task result:', result);
+        
+        if (result && (result.success || result.message)) {
+            showModal('Éxito', 'Tarea eliminada exitosamente');
+            setTimeout(() => {
+                hideModal();
+                loadTasksData();
+            }, 2000);
+        } else {
+            showModal('Error', 'Error al eliminar la tarea');
+        }
+    } catch (error) {
+        console.error('Delete task error:', error);
+        showModal('Error', 'Error al eliminar la tarea: ' + error.message);
+    }
+}
+
+// Success and error message functions
+function showSuccessMessage(message) {
+    showModal('Éxito', message);
+    setTimeout(() => { try { hideModal(); } catch(e){} }, 1200);
+}
+
+function showErrorMessage(message) {
+    showModal('Error', message);
+}
+
+// Completar tarea no recurrente
+async function completeTask(taskId) {
+    try {
+        const response = await apiPost(`/tasks/${taskId}/complete/`, {});
+        if (response) {
+            loadTasksData();
+            showSuccessMessage('Tarea completada');
+        }
+    } catch (error) {
+        console.error('Error completing task:', error);
+        showErrorMessage('Error al completar tarea');
+    }
+}
+
+// Completar tarea recurrente (y crear la siguiente)
+async function completeRecurringTask(taskId) {
+    try {
+        const response = await apiPost(`/tasks/${taskId}/complete_recurring/`, {});
+        if (response) {
+            loadTasksData();
+            showSuccessMessage('Tarea recurrente completada y próxima instancia creada');
+        }
+    } catch (error) {
+        console.error('Error completing recurring task:', error);
+        showErrorMessage('Error al completar tarea recurrente');
+    }
+}
+
+// Comentarios
+async function loadTaskComments(taskId) {
+    try {
+        const comments = await apiGet(`/tasks/${taskId}/comments/`);
+        renderTaskComments(comments || []);
+    } catch (e) {
+        console.error('Error loading comments:', e);
+    }
+}
+
+function renderTaskComments(comments) {
+    const list = document.getElementById('taskCommentsList');
+    const count = document.getElementById('commentsCountBadge');
+    count.textContent = `${comments.length} comentario${comments.length !== 1 ? 's' : ''}`;
+    if (!comments.length) {
+        list.innerHTML = `<p class="text-xs text-[#9CA3AF]">Sin comentarios</p>`;
+        return;
+    }
+    list.innerHTML = comments.map(c => `
+        <div class="bg-[#1F2937] border border-[#374151] rounded-lg p-2">
+            <div class="flex items-center justify-between">
+                <div class="flex items-center space-x-2">
+                    <span class="text-xs text-[#9CA3AF]">${c.author || 'Usuario'}</span>
+                    <span class="text-[10px] text-[#6B7280]">${new Date(c.created_at).toLocaleString()}</span>
+                </div>
+                <button class="text-[#9CA3AF] hover:text-[#EF4444]" title="Eliminar" onclick="deleteComment('${c.id}')">
+                    <span class="material-icons" style="font-size:14px">delete</span>
+                </button>
+            </div>
+            <p class="text-sm text-[#E0E0E0] mt-1">${escapeHtml(c.content)}</p>
+        </div>
+    `).join('');
+}
+
+async function addNewComment() {
+    const input = document.getElementById('newCommentInput');
+    const content = (input.value || '').trim();
+    if (!currentEditingTaskId || !content) return;
+    try {
+        await apiPost(`/tasks/${currentEditingTaskId}/comments/`, { content });
+        input.value = '';
+        await loadTaskComments(currentEditingTaskId);
+    } catch (e) {
+        console.error('Error adding comment:', e);
+        showErrorMessage('No se pudo añadir el comentario');
+    }
+}
+
+async function deleteComment(commentId) {
+    if (!currentEditingTaskId) return;
+    showConfirmModal(
+        'Eliminar comentario',
+        '¿Eliminar este comentario? Esta acción no se puede deshacer.',
+        async () => {
+            try {
+                hideConfirmModal();
+                const res = await apiDelete(`/tasks/${currentEditingTaskId}/comments/${commentId}/`);
+                if (!res || res.success) {
+                    await loadTaskComments(currentEditingTaskId);
+                } else {
+                    showErrorMessage('No se pudo eliminar el comentario');
+                }
+            } catch (e) {
+                hideConfirmModal();
+                console.error('Error deleting comment:', e);
+                showErrorMessage('Error al eliminar el comentario');
+            }
+        }
+    );
+}
+
+function escapeHtml(text) {
+    return text
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#039;');
+}
+
+// Adjuntos
+async function loadTaskAttachments(taskId) {
+    try {
+        const items = await apiGet(`/tasks/${taskId}/attachments/`);
+        renderTaskAttachments(items || []);
+    } catch (e) {
+        console.error('Error loading attachments:', e);
+    }
+}
+
+function renderTaskAttachments(items) {
+    const list = document.getElementById('taskAttachmentsList');
+    const count = document.getElementById('attachmentsCountBadge');
+    count.textContent = `${items.length} adjunto${items.length !== 1 ? 's' : ''}`;
+    if (!items.length) {
+        list.innerHTML = `<p class="text-xs text-[#9CA3AF]">Sin adjuntos</p>`;
+        return;
+    }
+    list.innerHTML = items.map(a => {
+        const isImage = (a.mime_type || '').startsWith('image/');
+        const isPdf = (a.mime_type || '').toLowerCase().includes('pdf');
+        const url = a.file || a.url; // serializer puede devolver 'file'
+        const preview = isImage
+          ? `<a href="${url}" target="_blank" title="Ver"><img src="${url}" alt="${escapeHtml(a.filename)}" class="h-10 w-auto rounded border border-[#374151]"/></a>`
+          : isPdf
+            ? `
+              <a href="${url}" target="_blank" title="Ver PDF">
+                <object data="${url}#toolbar=0&navpanes=0&scrollbar=0&page=1" type="application/pdf" class="h-10 w-8 border border-[#374151] rounded bg-[#111827]">
+                  <span class="text-xs text-[#60A5FA]">PDF</span>
+                </object>
+              </a>
+            `
+            : `<a href="${url}" target="_blank" class="text-xs text-[#60A5FA] hover:underline">Descargar</a>`;
+
+        return `
+        <div class=\"flex items-center justify-between bg-[#1F2937] border border-[#374151] rounded-lg px-3 py-2\">
+            <div class=\"flex items-center space-x-3 truncate\">
+                ${preview}
+                <div class=\"text-sm text-[#E0E0E0] truncate\">${escapeHtml(a.filename)}</div>
+            </div>
+            <button class=\"text-[#9CA3AF] hover:text-[#EF4444]\" title=\"Eliminar\" onclick=\"deleteAttachment('${a.id}')\">
+                <span class=\"material-icons\" style=\"font-size:14px\">delete</span>
+            </button>
+        </div>`;
+    }).join('');
+}
+
+async function uploadAttachment() {
+    if (!currentEditingTaskId) return;
+    const input = document.getElementById('newAttachmentInput');
+    const file = input.files && input.files[0];
+    if (!file) return;
+    try {
+        const form = new FormData();
+        form.append('file', file);
+        // No establecer Content-Type manualmente; el navegador añade boundary
+        const auth = getAuthHeaders && typeof getAuthHeaders === 'function' ? getAuthHeaders() : {};
+        const headers = auth.Authorization ? { Authorization: auth.Authorization } : {};
+        const res = await fetch(`/api/tasks/${currentEditingTaskId}/attachments/`, {
+            method: 'POST',
+            headers,
+            body: form
+        });
+        if (!res.ok) throw new Error(await res.text());
+        input.value = '';
+        await loadTaskAttachments(currentEditingTaskId);
+    } catch (e) {
+        console.error('Upload error:', e);
+        showErrorMessage('Error al subir adjunto');
+    }
+}
+
+async function deleteAttachment(attachmentId) {
+    if (!currentEditingTaskId) return;
+    showConfirmModal(
+        'Eliminar adjunto',
+        '¿Eliminar este adjunto? Esta acción no se puede deshacer.',
+        async () => {
+            try {
+                hideConfirmModal();
+                const res = await apiDelete(`/tasks/${currentEditingTaskId}/attachments/${attachmentId}/`);
+                if (!res || res.success) {
+                    await loadTaskAttachments(currentEditingTaskId);
+                } else {
+                    showErrorMessage('No se pudo eliminar el adjunto');
+                }
+            } catch (e) {
+                hideConfirmModal();
+                console.error('Delete attachment error:', e);
+                showErrorMessage('Error al eliminar el adjunto');
+            }
+        }
+    );
+}
+
+// Initialize
+document.addEventListener('DOMContentLoaded', function() {
+    loadTasksData();
+});
+</script>
+{% endblock %} 

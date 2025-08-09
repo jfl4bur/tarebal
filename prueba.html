@@ -1,0 +1,867 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Zibroder Studio - Restaurant Web App</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            background: #0d1117;
+            color: #e6edf3;
+            height: 100vh;
+            overflow: hidden;
+        }
+
+        .container {
+            display: flex;
+            height: 100vh;
+        }
+
+        .sidebar {
+            width: 260px;
+            background: #161b22;
+            border-right: 1px solid #30363d;
+            display: flex;
+            flex-direction: column;
+            padding: 0;
+        }
+
+        .logo {
+            padding: 16px 20px;
+            border-bottom: 1px solid #30363d;
+        }
+
+        .logo-container {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .logo-icon {
+            width: 32px;
+            height: 32px;
+            background: #fd7e14;
+            border-radius: 6px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: bold;
+            color: white;
+            font-size: 14px;
+        }
+
+        .logo-text {
+            color: #f0f6fc;
+            font-weight: 600;
+            font-size: 16px;
+        }
+
+        .team-text {
+            color: #7d8590;
+            font-size: 12px;
+            margin-top: 2px;
+        }
+
+        .menu {
+            padding: 24px 0;
+            flex: 1;
+        }
+
+        .menu-section {
+            margin-bottom: 24px;
+        }
+
+        .menu-title {
+            padding: 0 20px 8px;
+            font-size: 12px;
+            color: #7d8590;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .menu-item {
+            padding: 8px 20px;
+            color: #e6edf3;
+            text-decoration: none;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            font-size: 14px;
+            position: relative;
+        }
+
+        .menu-item:hover {
+            background: #21262d;
+        }
+
+        .menu-item.active {
+            background: #21262d;
+            color: #58a6ff;
+        }
+
+        .menu-item .icon {
+            width: 16px;
+            height: 16px;
+            opacity: 0.7;
+        }
+
+        .notification-badge {
+            background: #da3633;
+            color: white;
+            border-radius: 10px;
+            padding: 2px 6px;
+            font-size: 10px;
+            margin-left: auto;
+        }
+
+        .theme-toggle {
+            padding: 16px 20px;
+            border-top: 1px solid #30363d;
+            display: flex;
+            gap: 8px;
+        }
+
+        .theme-btn {
+            padding: 6px 12px;
+            border: 1px solid #30363d;
+            background: #21262d;
+            color: #e6edf3;
+            border-radius: 6px;
+            font-size: 12px;
+            cursor: pointer;
+        }
+
+        .theme-btn.active {
+            background: #238636;
+            border-color: #238636;
+        }
+
+        .main-content {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .header {
+            padding: 16px 24px;
+            border-bottom: 1px solid #30363d;
+            display: flex;
+            align-items: center;
+            gap: 16px;
+        }
+
+        .header-title {
+            font-size: 20px;
+            font-weight: 600;
+            color: #f0f6fc;
+        }
+
+        .header-tabs {
+            display: flex;
+            margin-left: auto;
+            gap: 4px;
+        }
+
+        .tab {
+            padding: 8px 12px;
+            border-radius: 6px;
+            font-size: 14px;
+            color: #7d8590;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .tab.active {
+            background: #1f6feb;
+            color: white;
+        }
+
+        .share-btn {
+            padding: 8px 16px;
+            background: #21262d;
+            border: 1px solid #30363d;
+            color: #e6edf3;
+            border-radius: 6px;
+            font-size: 14px;
+            cursor: pointer;
+        }
+
+        .toolbar {
+            padding: 16px 24px;
+            border-bottom: 1px solid #30363d;
+            display: flex;
+            align-items: center;
+            gap: 16px;
+        }
+
+        .search-box {
+            background: #21262d;
+            border: 1px solid #30363d;
+            border-radius: 6px;
+            padding: 8px 12px;
+            color: #e6edf3;
+            width: 250px;
+            font-size: 14px;
+        }
+
+        .toolbar-btn {
+            padding: 6px 12px;
+            border: 1px solid #30363d;
+            background: #21262d;
+            color: #e6edf3;
+            border-radius: 6px;
+            font-size: 14px;
+            cursor: pointer;
+        }
+
+        .group-btn {
+            background: #1f6feb;
+            border-color: #1f6feb;
+            color: white;
+        }
+
+        .board {
+            flex: 1;
+            padding: 24px;
+            overflow-x: auto;
+            display: flex;
+            gap: 16px;
+        }
+
+        .column {
+            min-width: 300px;
+            background: #161b22;
+            border-radius: 8px;
+            border: 1px solid #30363d;
+        }
+
+        .column-header {
+            padding: 16px;
+            border-bottom: 1px solid #30363d;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .column-title {
+            font-weight: 600;
+            color: #f0f6fc;
+            font-size: 14px;
+        }
+
+        .column-count {
+            background: #30363d;
+            color: #e6edf3;
+            border-radius: 10px;
+            padding: 2px 8px;
+            font-size: 12px;
+        }
+
+        .column.backlogs .column-title {
+            color: #fd7e14;
+        }
+
+        .column.in-progress .column-title {
+            color: #ffa500;
+        }
+
+        .column.revision .column-title {
+            color: #8b5cf6;
+        }
+
+        .column.need-check .column-title {
+            color: #22c55e;
+        }
+
+        .cards {
+            padding: 16px;
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+
+        .card {
+            background: #21262d;
+            border: 1px solid #30363d;
+            border-radius: 8px;
+            padding: 16px;
+            cursor: pointer;
+        }
+
+        .card:hover {
+            border-color: #58a6ff;
+        }
+
+        .card-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            margin-bottom: 8px;
+        }
+
+        .card-project {
+            color: #7d8590;
+            font-size: 12px;
+        }
+
+        .card-priority {
+            width: 4px;
+            height: 20px;
+            background: #fd7e14;
+            border-radius: 2px;
+        }
+
+        .card-title {
+            font-weight: 600;
+            color: #f0f6fc;
+            font-size: 14px;
+            margin-bottom: 8px;
+        }
+
+        .card-description {
+            color: #7d8590;
+            font-size: 12px;
+            line-height: 1.4;
+            margin-bottom: 12px;
+        }
+
+        .card-footer {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+
+        .card-avatars {
+            display: flex;
+            gap: -4px;
+        }
+
+        .avatar {
+            width: 24px;
+            height: 24px;
+            border-radius: 50%;
+            border: 2px solid #21262d;
+            margin-left: -4px;
+        }
+
+        .avatar:first-child {
+            margin-left: 0;
+        }
+
+        .card-actions {
+            display: flex;
+            gap: 8px;
+        }
+
+        .action-btn {
+            width: 20px;
+            height: 20px;
+            background: none;
+            border: none;
+            color: #7d8590;
+            cursor: pointer;
+        }
+
+        .add-card-btn {
+            padding: 12px 16px;
+            background: none;
+            border: 1px dashed #30363d;
+            color: #7d8590;
+            border-radius: 8px;
+            font-size: 14px;
+            cursor: pointer;
+            width: 100%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+        }
+
+        .add-card-btn:hover {
+            border-color: #58a6ff;
+            color: #58a6ff;
+        }
+
+        /* Avatar colors */
+        .avatar-1 { background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); }
+        .avatar-2 { background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%); }
+        .avatar-3 { background: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%); }
+        .avatar-4 { background: linear-gradient(135deg, #43e97b 0%, #38f9d7 100%); }
+        .avatar-5 { background: linear-gradient(135deg, #fa709a 0%, #fee140 100%); }
+        .avatar-6 { background: linear-gradient(135deg, #a8edea 0%, #fed6e3 100%); }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="sidebar">
+            <div class="logo">
+                <div class="logo-container">
+                    <div class="logo-icon">ZR</div>
+                    <div>
+                        <div class="logo-text">Zibroder Studio</div>
+                        <div class="team-text">Team Plan</div>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="menu">
+                <div class="menu-section">
+                    <div class="menu-title">Menu</div>
+                    <a href="#" class="menu-item active">
+                        📊 Dashboard
+                    </a>
+                    <a href="#" class="menu-item">
+                        ⚡ Activity
+                        <span class="notification-badge">2</span>
+                    </a>
+                    <a href="#" class="menu-item">
+                        🔄 All Updates
+                    </a>
+                </div>
+                
+                <div class="menu-section">
+                    <div class="menu-title">Workspace</div>
+                    <a href="#" class="menu-item">
+                        ➕ Create new workspace
+                    </a>
+                </div>
+                
+                <div class="menu-section">
+                    <a href="#" class="menu-item">
+                        📋 Daily task
+                    </a>
+                    <a href="#" class="menu-item">
+                        👥 Client Projects
+                        <div style="margin-left: auto;">
+                            <div style="font-size: 12px;">
+                                <div>📊 NFT Project</div>
+                                <div>🏢 Digital Agency</div>
+                                <div style="background: #fd7e14; padding: 2px 6px; border-radius: 4px; margin: 4px 0;">🍽️ Restaurant Web App</div>
+                                <div>🏃 Zhed Run Run Project</div>
+                                <div>📝 Task Manager</div>
+                                <div>📈 Digital Marketing</div>
+                            </div>
+                        </div>
+                    </a>
+                    <a href="#" class="menu-item">
+                        🏀 Dribbble Shoot
+                    </a>
+                    <a href="#" class="menu-item">
+                        🎨 Behance Shoot
+                    </a>
+                    <a href="#" class="menu-item">
+                        📹 YouTube Project
+                    </a>
+                </div>
+                
+                <div class="menu-section">
+                    <div class="menu-title">Customer Support</div>
+                    <a href="#" class="menu-item">
+                        🆘 Help Center
+                    </a>
+                    <a href="#" class="menu-item">
+                        ⚙️ Settings
+                    </a>
+                </div>
+            </div>
+            
+            <div class="theme-toggle">
+                <button class="theme-btn active">☀️ Light</button>
+                <button class="theme-btn">🌙 Dark</button>
+            </div>
+        </div>
+        
+        <div class="main-content">
+            <div class="header">
+                <h1 class="header-title">Restaurant Web App</h1>
+                <div class="header-tabs">
+                    <div class="tab">📋 List</div>
+                    <div class="tab active">📊 Board</div>
+                    <div class="tab">📅 Calendar</div>
+                    <div class="tab">📈 Gantt</div>
+                    <div class="tab">📋 Table</div>
+                </div>
+                <button class="share-btn">🔗 Share</button>
+            </div>
+            
+            <div class="toolbar">
+                <input type="text" class="search-box" placeholder="Search task..." />
+                <button class="toolbar-btn">🔍 ⌘F</button>
+                <button class="toolbar-btn">🔧 Filter</button>
+                <button class="toolbar-btn">📊 Sort by</button>
+                <button class="toolbar-btn group-btn">👥 Group by status</button>
+                <button class="toolbar-btn">📋 Subtask</button>
+                <button class="toolbar-btn">👤 Assignees</button>
+            </div>
+            
+            <div class="board">
+                <div class="column backlogs">
+                    <div class="column-header">
+                        <span class="column-title">Backlogs</span>
+                        <span class="column-count">02</span>
+                        <div style="margin-left: auto;">➕</div>
+                    </div>
+                    <div class="cards">
+                        <div class="card">
+                            <div class="card-header">
+                                <div class="card-project">Client Projects › Restaurant App</div>
+                                <div class="card-priority"></div>
+                            </div>
+                            <div class="card-title">POS</div>
+                            <div class="card-description">Create POS for restaurant app</div>
+                            <div class="card-footer">
+                                <div class="card-avatars">
+                                    <div class="avatar avatar-1"></div>
+                                    <div class="avatar avatar-2"></div>
+                                </div>
+                                <div class="card-actions">
+                                    <button class="action-btn">💬</button>
+                                    <button class="action-btn">📎</button>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <div class="card">
+                            <div class="card-header">
+                                <div class="card-project">Client Projects › Restaurant App</div>
+                                <div class="card-priority"></div>
+                            </div>
+                            <div class="card-title">Dine In</div>
+                            <div class="card-description">Create POS for restaurant app</div>
+                            <div class="card-footer">
+                                <div class="card-avatars">
+                                    <div class="avatar avatar-3"></div>
+                                    <div class="avatar avatar-4"></div>
+                                </div>
+                                <div class="card-actions">
+                                    <button class="action-btn">💬</button>
+                                    <button class="action-btn">📎</button>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <div class="card">
+                            <div class="card-header">
+                                <div class="card-project">Client Projects › Restaurant App</div>
+                                <div class="card-priority"></div>
+                            </div>
+                            <div class="card-title">Reservation</div>
+                            <div class="card-description">Sem sit potenti eget sit eu nunc posuerit cras integer. Sed consequat tellus.</div>
+                            <div class="card-footer">
+                                <div class="card-avatars">
+                                    <div class="avatar avatar-5"></div>
+                                </div>
+                                <div class="card-actions">
+                                    <button class="action-btn">💬</button>
+                                    <button class="action-btn">📎</button>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <div class="card">
+                            <div class="card-header">
+                                <div class="card-project">Client Projects › Restaurant App</div>
+                                <div class="card-priority"></div>
+                            </div>
+                            <div class="card-title">Reservation Status</div>
+                            <div class="card-description">Sem sit potenti eget sit eu nunc posuerit cras integer. Sed consequat tellus.</div>
+                            <div class="card-footer">
+                                <div class="card-avatars">
+                                    <div class="avatar avatar-1"></div>
+                                    <div class="avatar avatar-3"></div>
+                                </div>
+                                <div class="card-actions">
+                                    <button class="action-btn">💬</button>
+                                    <button class="action-btn">📎</button>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <button class="add-card-btn">
+                            ➕ Add card
+                        </button>
+                    </div>
+                </div>
+                
+                <div class="column in-progress">
+                    <div class="column-header">
+                        <span class="column-title">In Progress</span>
+                        <span class="column-count">02</span>
+                        <div style="margin-left: auto;">➕</div>
+                    </div>
+                    <div class="cards">
+                        <div class="card">
+                            <div class="card-header">
+                                <div class="card-project">Client Projects › Restaurant App</div>
+                            </div>
+                            <div class="card-title">Editing a floor plan</div>
+                            <div class="card-description">Sem sit potenti eget sit eu nunc posuerit cras integer. Sed consequat tellus.</div>
+                            <div class="card-footer">
+                                <div class="card-avatars">
+                                    <div class="avatar avatar-2"></div>
+                                </div>
+                                <div class="card-actions">
+                                    <button class="action-btn">💬</button>
+                                    <button class="action-btn">📎</button>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <div class="card">
+                            <div class="card-header">
+                                <div class="card-project">Client Projects › Restaurant App</div>
+                            </div>
+                            <div class="card-title">Positive state & Negative state</div>
+                            <div class="card-description">Sem sit potenti eget sit eu nunc posuerit cras integer. Sed consequat tellus.</div>
+                            <div class="card-footer">
+                                <div class="card-avatars">
+                                    <div class="avatar avatar-4"></div>
+                                    <div class="avatar avatar-5"></div>
+                                </div>
+                                <div class="card-actions">
+                                    <button class="action-btn">💬</button>
+                                    <button class="action-btn">📎</button>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <div class="card">
+                            <div class="card-header">
+                                <div class="card-project">Client Projects › Restaurant App</div>
+                            </div>
+                            <div class="card-title">Buy one get one list</div>
+                            <div class="card-description">Sem sit potenti eget sit eu nunc posuerit cras integer. Sed consequat tellus.</div>
+                            <div class="card-footer">
+                                <div class="card-avatars">
+                                    <div class="avatar avatar-6"></div>
+                                    <div class="avatar avatar-1"></div>
+                                </div>
+                                <div class="card-actions">
+                                    <button class="action-btn">💬</button>
+                                    <button class="action-btn">📎</button>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <div class="card">
+                            <div class="card-header">
+                                <div class="card-project">Client Projects › Restaurant App</div>
+                            </div>
+                            <div class="card-title">Buy one get one</div>
+                            <div class="card-description">Sem sit potenti eget sit eu nunc posuerit cras integer. Sed consequat tellus.</div>
+                            <div class="card-footer">
+                                <div class="card-avatars">
+                                    <div class="avatar avatar-2"></div>
+                                    <div class="avatar avatar-3"></div>
+                                </div>
+                                <div class="card-actions">
+                                    <button class="action-btn">💬</button>
+                                    <button class="action-btn">📎</button>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <button class="add-card-btn">
+                            ➕ Add card
+                        </button>
+                    </div>
+                </div>
+                
+                <div class="column revision">
+                    <div class="column-header">
+                        <span class="column-title">Revision</span>
+                        <span class="column-count">02</span>
+                        <div style="margin-left: auto;">➕</div>
+                    </div>
+                    <div class="cards">
+                        <div class="card">
+                            <div class="card-header">
+                                <div class="card-project">Client Projects › Restaurant App</div>
+                            </div>
+                            <div class="card-title">Creating a floor plan</div>
+                            <div class="card-description">Sem sit potenti eget sit eu nunc posuerit cras integer. Sed consequat tellus.</div>
+                            <div class="card-footer">
+                                <div class="card-avatars">
+                                    <div class="avatar avatar-4"></div>
+                                    <div class="avatar avatar-1"></div>
+                                </div>
+                                <div class="card-actions">
+                                    <button class="action-btn">💬</button>
+                                    <button class="action-btn">📎</button>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <div class="card">
+                            <div class="card-header">
+                                <div class="card-project">Client Projects › Restaurant App</div>
+                            </div>
+                            <div class="card-title">Discount list</div>
+                            <div class="card-description">Sem sit potenti eget sit eu nunc posuerit cras integer. Sed consequat tellus.</div>
+                            <div class="card-footer">
+                                <div class="card-avatars">
+                                    <div class="avatar avatar-5"></div>
+                                </div>
+                                <div class="card-actions">
+                                    <button class="action-btn">💬</button>
+                                    <button class="action-btn">📎</button>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <div class="card">
+                            <div class="card-header">
+                                <div class="card-project">Client Projects › Restaurant App</div>
+                            </div>
+                            <div class="card-title">Flow Payment</div>
+                            <div class="card-description">Sem sit potenti eget sit eu nunc posuerit cras integer. Sed consequat tellus.</div>
+                            <div class="card-footer">
+                                <div class="card-avatars">
+                                    <div class="avatar avatar-6"></div>
+                                    <div class="avatar avatar-2"></div>
+                                </div>
+                                <div class="card-actions">
+                                    <button class="action-btn">💬</button>
+                                    <button class="action-btn">📎</button>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <div class="card">
+                            <div class="card-header">
+                                <div class="card-project">Client Projects › Restaurant App</div>
+                            </div>
+                            <div class="card-title">Large screen add item</div>
+                            <div class="card-description">Sem sit potenti eget sit eu nunc posuerit cras integer. Sed consequat tellus.</div>
+                            <div class="card-footer">
+                                <div class="card-avatars">
+                                    <div class="avatar avatar-3"></div>
+                                    <div class="avatar avatar-4"></div>
+                                </div>
+                                <div class="card-actions">
+                                    <button class="action-btn">💬</button>
+                                    <button class="action-btn">📎</button>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <button class="add-card-btn">
+                            ➕ Add card
+                        </button>
+                    </div>
+                </div>
+                
+                <div class="column need-check">
+                    <div class="column-header">
+                        <span class="column-title">Need Check to PM</span>
+                        <span class="column-count">02</span>
+                        <div style="margin-left: auto;">➕</div>
+                    </div>
+                    <div class="cards">
+                        <div class="card">
+                            <div class="card-header">
+                                <div class="card-project">Client Projects › Restaurant App</div>
+                            </div>
+                            <div class="card-title">View grid reservation</div>
+                            <div class="card-description">Sem sit potenti eget sit eu nunc posuerit cras integer. Sed consequat tellus.</div>
+                            <div class="card-footer">
+                                <div class="card-avatars">
+                                    <div class="avatar avatar-1"></div>
+                                </div>
+                                <div class="card-actions">
+                                    <button class="action-btn">💬</button>
+                                    <button class="action-btn">📎</button>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <div class="card">
+                            <div class="card-header">
+                                <div class="card-project">Client Projects › Restaurant App</div>
+                            </div>
+                            <div class="card-title">Waitlist & table items</div>
+                            <div class="card-description">Sem sit potenti eget sit eu nunc posuerit cras integer. Sed consequat tellus.</div>
+                            <div class="card-footer">
+                                <div class="card-avatars">
+                                    <div class="avatar avatar-2"></div>
+                                    <div class="avatar avatar-5"></div>
+                                </div>
+                                <div class="card-actions">
+                                    <button class="action-btn">💬</button>
+                                    <button class="action-btn">📎</button>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <div class="card">
+                            <div class="card-header">
+                                <div class="card-project">Client Projects › Restaurant App</div>
+                            </div>
+                            <div class="card-title">Create a new payment</div>
+                            <div class="card-description">Sem sit potenti eget sit eu nunc posuerit cras integer. Sed consequat tellus.</div>
+                            <div class="card-footer">
+                                <div class="card-avatars">
+                                    <div class="avatar avatar-1"></div>
+                                    <div class="avatar avatar-6"></div>
+                                </div>
+                                <div class="card-actions">
+                                    <button class="action-btn">💬</button>
+                                    <button class="action-btn">📎</button>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <div class="card">
+                            <div class="card-header">
+                                <div class="card-project">Client Projects › Restaurant App</div>
+                            </div>
+                            <div class="card-title">Managing contact</div>
+                            <div class="card-description">Sem sit potenti eget sit eu nunc posuerit cras integer. Sed consequat tellus.</div>
+                            <div class="card-footer">
+                                <div class="card-avatars">
+                                    <div class="avatar avatar-4"></div>
+                                </div>
+                                <div class="card-actions">
+                                    <button class="action-btn">💬</button>
+                                    <button class="action-btn">📎</button>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <div class="card-header">
+                                <div class="card-project">Client Projects › Restaurant App</div>
+                            </div>
+                            <div class="card-title">Reservation for customer</div>
+                            <div class="card-description">Sem sit potenti eget sit eu nunc posuerit cras integer. Sed consequat tellus.</div>
+                            <div class="card-footer">
+                                <div class="card-avatars">
+                                    <div class="avatar avatar-3"></div>
+                                    <div class="avatar avatar-5"></div>
+                                </div>
+                                <div class="card-actions">
+                                    <button class="action-btn">💬</button>
+                                    <button class="action-btn">📎</button>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <button class="add-card-btn">
+                            ➕ Add card
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</body>
+</html>

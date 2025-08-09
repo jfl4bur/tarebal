@@ -1,0 +1,571 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="utf-8"/>
+    <meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+    <title>{% block title %}Tarebal{% endblock %}</title>
+    <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet"/>
+    <link href="https://fonts.googleapis.com/icon?family=Material+Icons" rel="stylesheet"/>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+        }
+        .dark {
+            background-color: #121212;
+            color: #E0E0E0;
+        }
+        
+        /* Light theme styles (profesional) */
+        body:not(.dark) {
+            background-color: #F5F5F5; /* fondo principal */
+            color: #111827; /* texto principal */
+        }
+        /* Sidebar */
+        body:not(.dark) .sidebar { background-color: #FFFFFF; border-right: 1px solid #E5E7EB; }
+        /* Main content */
+        body:not(.dark) .main-content { background-color: #F5F5F5; }
+        /* Tarjetas y modales */
+        body:not(.dark) .card { background-color: #FFFFFF; border: 1px solid #E5E7EB; box-shadow: 0 1px 2px #0000000D; }
+        body:not(.dark) .modal-content { background-color: #FFFFFF; border: 1px solid #E5E7EB; }
+        /* Títulos y textos clave */
+        body:not(.dark) .page-title { color: #1F2937; }
+        body:not(.dark) .text-secondary { color: #6B7280; }
+        /* Sidebar links */
+        body:not(.dark) .sidebar a { color: #4B5563; }
+        body:not(.dark) .sidebar a:hover { background-color: #F3F4F6; color: #1F2937; }
+        /* Activo simulado para elementos de lista en sidebar */
+        body:not(.dark) .sidebar .active { color: #1F2937; background-color: #E5E7EB; }
+        /* Contenedor del toggle de tema */
+        .theme-toggle-container { background-color: #111827; }
+        body:not(.dark) .theme-toggle-container { background-color: #F3F4F6; }
+        /* Botones del toggle */
+        body:not(.dark) #lightThemeBtn { color: #1F2937; background-color: #FFFFFF; }
+        body:not(.dark) #darkThemeBtn { color: #6B7280; background-color: transparent; }
+        /* Controles de vista (List/Board/Calendar...) */
+        .view-toggle { background-color: #1F2937; color: #9CA3AF; }
+        body:not(.dark) .view-toggle { background-color: #E5E7EB; color: #6B7280; }
+        body:not(.dark) .view-toggle a { color: #6B7280; }
+        body:not(.dark) .view-toggle a:hover { color: #1F2937; }
+        /* Botón activo de Board */
+        body:not(.dark) .btn-board-active { background-color: #2563EB; color: #FFFFFF; }
+        /* Botón Share */
+        .share-button { background-color: #1F2937; color: #D1D5DB; border: 0; }
+        body:not(.dark) .share-button { background-color: #F9FAFB; color: #4B5563; border: 1px solid #E5E7EB; }
+        body:not(.dark) .share-button:hover { background-color: #FFFFFF; border-color: #D1D5DB; }
+        /* Búsqueda */
+        .search-container { background-color: #1F2937; }
+        body:not(.dark) .search-container { background-color: #FFFFFF; border: 1px solid #E5E7EB; }
+        body:not(.dark) .search-container input { color: #111827; }
+        body:not(.dark) .search-container input::placeholder { color: #9CA3AF; }
+        body:not(.dark) .search-container .material-icons { color: #9CA3AF; }
+        /* Botón Group by status */
+        body:not(.dark) .btn-primary { background-color: #2563EB; color: #FFFFFF; }
+        /* Botones secundarios en barra de filtros */
+        body:not(.dark) .btn-secondary { color: #6B7280; }
+        body:not(.dark) .btn-secondary:hover { color: #1F2937; }
+        
+        body.dark .sidebar { background-color: #1E1E1E; }
+        body.dark .main-content { background-color: #121212; }
+        .kanban-column { background-color: transparent; }
+        body.dark .card { background-color: #1E1E1E; }
+        .btn-primary {
+            background-color: #2563EB;
+            color: white;
+        }
+        .btn-primary:hover {
+            background-color: #1D4ED8;
+        }
+        
+        /* Status colors for Kanban columns */
+        body.dark .status-backlog { background-color: #B91C1C; color: #FEE2E2; }
+        body.dark .status-in-progress { background-color: #92400E; color: #FEF3C7; }
+        body.dark .status-review { background-color: #5B21B6; color: #EDE9FE; }
+        body.dark .status-done { background-color: #065F46; color: #D1FAE5; }
+        body:not(.dark) .status-backlog { background-color: #FEE2E2; color: #991B1B; }
+        body:not(.dark) .status-in-progress { background-color: #FEF3C7; color: #92400E; }
+        body:not(.dark) .status-review { background-color: #EDE9FE; color: #5B21B6; }
+        body:not(.dark) .status-done { background-color: #DCFCE7; color: #065F46; }
+        
+        /* Priority tags */
+        body.dark .priority-high { background-color: rgba(239, 68, 68, 0.2); color: #FCA5A5; }
+        body.dark .priority-medium { background-color: rgba(234, 179, 8, 0.2); color: #FACC15; }
+        body.dark .priority-low { background-color: rgba(16, 185, 129, 0.2); color: #6EE7B7; }
+        body:not(.dark) .priority-high { background-color: #FEE2E2; color: #B91C1C; }
+        body:not(.dark) .priority-medium { background-color: #FEF3C7; color: #92400E; }
+        body:not(.dark) .priority-low { background-color: #DCFCE7; color: #065F46; }
+        
+        /* Custom scrollbar */
+        ::-webkit-scrollbar {
+            width: 6px;
+        }
+        body.dark ::-webkit-scrollbar-track { background: #1E1E1E; }
+        body.dark ::-webkit-scrollbar-thumb { background: #374151; border-radius: 3px; }
+        body.dark ::-webkit-scrollbar-thumb:hover { background: #9CA3AF; }
+        body:not(.dark) ::-webkit-scrollbar-track { background: #E5E7EB; }
+        body:not(.dark) ::-webkit-scrollbar-thumb { background: #9CA3AF; border-radius: 3px; }
+        body:not(.dark) ::-webkit-scrollbar-thumb:hover { background: #6B7280; }
+        
+        /* Modal styles */
+        .modal {
+            background-color: rgba(0, 0, 0, 0.5);
+            backdrop-filter: blur(4px);
+        }
+        body.dark .modal-content { background-color: #1E1E1E; border: 1px solid #374151; }
+    </style>
+</head>
+    <body class="dark">
+    <div class="flex h-screen">
+        <!-- Sidebar -->
+        <aside class="sidebar w-64 flex-shrink-0 p-6 flex flex-col justify-between">
+            <div>
+                <!-- Logo and Brand -->
+                <div class="flex items-center mb-8">
+                    <div class="h-10 w-10 rounded-lg mr-3 bg-gradient-to-br from-[#2563EB] to-[#3B82F6] flex items-center justify-center">
+                        <span class="text-white font-bold text-lg">TB</span>
+                    </div>
+                    <div>
+                        <h1 class="text-xl font-bold text-[#E0E0E0]">Tarebal</h1>
+                        <p class="text-sm text-[#9CA3AF]">Team Plan</p>
+                    </div>
+                </div>
+                
+                <!-- Navigation Menu -->
+                <nav class="space-y-2">
+                    <a href="/dashboard/" class="flex items-center px-4 py-2 text-[#D1D5DB] hover:bg-[#374151] rounded-lg transition-colors">
+                        <span class="material-icons mr-3">dashboard</span>
+                        Dashboard
+                    </a>
+                    <a href="/projects/" class="flex items-center px-4 py-2 text-[#D1D5DB] hover:bg-[#374151] rounded-lg transition-colors">
+                        <span class="material-icons mr-3">folder</span>
+                        Proyectos
+                    </a>
+                    <a href="/tasks/" class="flex items-center px-4 py-2 text-[#D1D5DB] hover:bg-[#374151] rounded-lg transition-colors">
+                        <span class="material-icons mr-3">task</span>
+                        Tareas
+                    </a>
+                    <a href="/trash/" class="flex items-center justify-between px-4 py-2 text-[#D1D5DB] hover:bg-[#374151] rounded-lg transition-colors">
+                        <div class="flex items-center">
+                            <span class="material-icons mr-3">delete</span>
+                            Papelera
+                        </div>
+                        <span class="bg-[#EF4444] text-white text-xs font-bold px-2 py-1 rounded-full">2</span>
+                    </a>
+                </nav>
+                
+                <!-- Workspace Section -->
+                <div class="mt-8">
+                    <h2 class="text-sm font-semibold text-[#9CA3AF] uppercase tracking-wider px-4 mb-2">Workspace</h2>
+                    <div class="mt-4 space-y-1">
+                        <div class="flex items-center px-4 py-2 bg-[#374151] rounded-lg">
+                            <div class="w-8 h-8 bg-gradient-to-br from-[#EF4444] to-[#F87171] rounded-lg flex items-center justify-center mr-3">
+                                <span class="material-icons text-white text-sm">restaurant</span>
+                            </div>
+                            <div class="flex-1">
+                                <p class="text-white text-sm font-medium">Restaurant Web App</p>
+                                <p class="text-[#9CA3AF] text-xs">Active Project</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Bottom Section -->
+                <div class="mt-8">
+                    <a href="#" class="flex items-center px-4 py-2 text-[#D1D5DB] hover:bg-[#374151] rounded-lg transition-colors">
+                        <span class="material-icons mr-3">help</span>
+                        Help Center
+                    </a>
+                    <a href="#" class="flex items-center px-4 py-2 text-[#D1D5DB] hover:bg-[#374151] rounded-lg transition-colors">
+                        <span class="material-icons mr-3">settings</span>
+                        Settings
+                    </a>
+                </div>
+            </div>
+            
+            <!-- Theme Toggle -->
+            <div class="mt-auto">
+                <div class="theme-toggle-container flex items-center justify-center rounded-lg p-1">
+                    <button id="lightThemeBtn" onclick="toggleTheme()" class="flex-1 py-2 text-sm text-[#9CA3AF] rounded-lg flex items-center justify-center hover:text-white transition-colors">
+                        <span class="material-icons mr-2">light_mode</span> Light
+                    </button>
+                    <button id="darkThemeBtn" onclick="toggleTheme()" class="flex-1 py-2 text-sm text-white bg-[#374151] rounded-lg flex items-center justify-center">
+                        <span class="material-icons mr-2">dark_mode</span> Dark
+                    </button>
+                </div>
+            </div>
+        </aside>
+        
+        <!-- Main Content -->
+        <main class="main-content flex-1 p-6 flex flex-col">
+            <!-- Header -->
+            <header class="flex items-center justify-between mb-6">
+                <h2 class="page-title text-2xl font-bold text-[#E0E0E0]">Restaurant Web App</h2>
+                <div class="flex items-center space-x-4">
+                    <div class="view-toggle flex items-center space-x-1 text-[#9CA3AF] p-1 rounded-lg">
+                        <a href="#" class="px-3 py-1 rounded-md text-sm flex items-center hover:text-white transition-colors">
+                            <span class="material-icons text-base mr-2">list</span>List
+                        </a>
+                        <a href="#" class="btn-board-active px-3 py-1 rounded-md text-sm bg-[#2563EB] text-white flex items-center">
+                            <span class="material-icons text-base mr-2">view_kanban</span>Board
+                        </a>
+                        <a href="#" class="px-3 py-1 rounded-md text-sm flex items-center hover:text-white transition-colors">
+                            <span class="material-icons text-base mr-2">calendar_month</span>Calendar
+                        </a>
+                    </div>
+                    <button class="share-button flex items-center px-4 py-2 rounded-lg text-sm hover:bg-[#374151] transition-colors">
+                        <span class="material-icons mr-2">share</span>
+                        Compartir
+                    </button>
+                    <button onclick="showLoginModal()" class="px-4 py-2 rounded-lg text-sm text-white bg-[#2563EB] hover:bg-[#1D4ED8]">Iniciar sesión</button>
+                </div>
+            </header>
+            
+            <!-- Search and Filter Bar -->
+            <div class="flex items-center justify-between mb-6">
+                <div class="search-container flex items-center rounded-lg px-3">
+                    <span class="material-icons text-[#6B7280]">search</span>
+                    <input class="bg-transparent p-2 focus:outline-none w-64 text-[#E0E0E0] placeholder-[#9CA3AF]" placeholder="Buscar tareas..." type="text"/>
+                </div>
+                <div class="flex items-center space-x-3">
+                    <button class="btn-secondary flex items-center text-[#9CA3AF] hover:text-white transition-colors">
+                        <span class="material-icons mr-1">filter_list</span>
+                        Filtros
+                    </button>
+                    <button class="btn-primary flex items-center text-white bg-[#2563EB] px-3 py-1.5 rounded-lg text-sm">
+                        <span class="material-icons text-base mr-1">group_work</span>
+                        Group by status
+                    </button>
+                </div>
+            </div>
+            
+            <!-- Page Content -->
+            <div class="flex-1">
+                {% block content %}{% endblock %}
+            </div>
+        </main>
+    </div>
+    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='12' fill='%232563EB'/%3E%3Ctext x='50%25' y='55%25' text-anchor='middle' font-size='36' fill='white' font-family='Arial'%3ETB%3C/text%3E%3C/svg%3E">
+
+    <!-- Custom Modal -->
+    <div id="customModal" class="modal fixed inset-0 z-50 hidden">
+        <div class="flex items-center justify-center min-h-screen p-4">
+            <div class="modal-content rounded-lg shadow-xl max-w-md w-full">
+                <div class="p-6">
+                    <h3 id="modalTitle" class="text-lg font-semibold text-[#E0E0E0] mb-4"></h3>
+                    <p id="modalMessage" class="text-[#9CA3AF] mb-6"></p>
+                    <div class="flex justify-end space-x-3">
+                        <button onclick="hideModal()" class="px-4 py-2 text-[#9CA3AF] hover:text-white hover:bg-[#374151] rounded-lg transition-colors">
+                            Cerrar
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Confirmation Modal -->
+    <div id="confirmModal" class="modal fixed inset-0 z-50 hidden">
+        <div class="flex items-center justify-center min-h-screen p-4">
+            <div class="modal-content rounded-lg shadow-xl max-w-md w-full">
+                <div class="p-6">
+                    <h3 id="confirmTitle" class="text-lg font-semibold text-[#E0E0E0] mb-4"></h3>
+                    <p id="confirmMessage" class="text-[#9CA3AF] mb-6"></p>
+                    <div class="flex justify-end space-x-3">
+                        <button onclick="hideConfirmModal()" class="px-4 py-2 text-[#9CA3AF] hover:text-white hover:bg-[#374151] rounded-lg transition-colors">
+                            Cancelar
+                        </button>
+                        <button id="confirmButton" type="button" class="px-4 py-2 bg-[#EF4444] text-white rounded-lg hover:bg-[#DC2626] transition-colors">
+                            Confirmar
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Login Modal -->
+    <div id="loginModal" class="modal fixed inset-0 z-50 hidden">
+        <div class="flex items-center justify-center min-h-screen p-4">
+            <div class="modal-content rounded-lg shadow-xl max-w-sm w-full">
+                <div class="p-6">
+                    <h3 class="text-lg font-semibold text-[#E0E0E0] mb-4">Iniciar sesión</h3>
+                    <form id="loginForm" class="space-y-4">
+                        <div>
+                            <label class="block text-sm font-medium text-[#D1D5DB] mb-2">Email</label>
+                            <input type="email" id="loginEmail" required class="w-full px-3 py-2 bg-[#1F2937] border border-[#374151] rounded-lg text-[#E0E0E0] placeholder-[#9CA3AF] focus:outline-none focus:ring-2 focus:ring-[#2563EB]">
+                        </div>
+                        <div>
+                            <label class="block text-sm font-medium text-[#D1D5DB] mb-2">Contraseña</label>
+                            <input type="password" id="loginPassword" required class="w-full px-3 py-2 bg-[#1F2937] border border-[#374151] rounded-lg text-[#E0E0E0] placeholder-[#9CA3AF] focus:outline-none focus:ring-2 focus:ring-[#2563EB]">
+                        </div>
+                        <div class="flex justify-end space-x-3">
+                            <button type="button" onclick="hideLoginModal()" class="px-4 py-2 text-sm font-medium text-[#9CA3AF] hover:text-[#E0E0E0] hover:bg-[#374151] rounded-lg transition-colors">Cancelar</button>
+                            <button type="submit" class="px-4 py-2 bg-[#2563EB] hover:bg-[#1D4ED8] text-white rounded-lg">Entrar</button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Global API functions
+        function getAuthHeaders() {
+            const token = localStorage.getItem('access_token');
+            const headers = {
+                'Content-Type': 'application/json',
+                'Accept': 'application/json'
+            };
+            if (token) headers['Authorization'] = `Bearer ${token}`;
+            return headers;
+        }
+
+        async function login(email, password) {
+            try {
+                const payload = { email: email, password: password };
+                console.log('Intentando login con:', email);
+                console.log('Payload completo:', JSON.stringify(payload));
+                const resp = await fetch('/api/token/', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' },
+                    // Nuestro custom user model usa USERNAME_FIELD='email', JWT espera 'email'
+                    body: JSON.stringify(payload)
+                });
+                console.log('Response status:', resp.status);
+                if (resp.ok) {
+                    const data = await resp.json();
+                    console.log('Login exitoso, guardando tokens');
+                    localStorage.setItem('access_token', data.access);
+                    localStorage.setItem('refresh_token', data.refresh);
+                    return true;
+                } else {
+                    const errorData = await resp.text();
+                    console.error('Login fallido:', resp.status, errorData);
+                    return false;
+                }
+            } catch (e) {
+                console.error('Error en login:', e);
+                return false;
+            }
+        }
+
+        async function apiGet(url) {
+            try {
+                const response = await fetch(`/api${url}`, {
+                    method: 'GET',
+                    headers: getAuthHeaders()
+                });
+                
+                if (response.ok) {
+                    return await response.json();
+                } else {
+                    console.error('API Error:', response.status, response.statusText);
+                    return null;
+                }
+            } catch (error) {
+                console.error('Network Error:', error);
+                return null;
+            }
+        }
+
+        async function apiPost(url, data) {
+            try {
+                console.log('Making POST request to:', `/api${url}`);
+                console.log('Headers:', getAuthHeaders());
+                console.log('Data:', data);
+                
+                const response = await fetch(`/api${url}`, {
+                    method: 'POST',
+                    headers: getAuthHeaders(),
+                    body: JSON.stringify(data)
+                });
+                
+                console.log('Response status:', response.status);
+                console.log('Response headers:', response.headers);
+                
+                if (response.status === 204) {
+                    return { success: true };
+                }
+                
+                if (response.ok) {
+                    const result = await response.json();
+                    console.log('Response data:', result);
+                    return result;
+                } else {
+                    const errorText = await response.text();
+                    console.error('Response status:', response.status);
+                    console.error('Response headers:', response.headers);
+                    console.error('Response error text:', errorText);
+                    throw new Error(`HTTP ${response.status}: ${errorText}`);
+                }
+            } catch (error) {
+                console.error('API Error:', error);
+                throw error;
+            }
+        }
+
+        async function apiDelete(url) {
+            try {
+                const response = await fetch(`/api${url}`, {
+                    method: 'DELETE',
+                    headers: getAuthHeaders()
+                });
+                
+                if (response.status === 204) {
+                    return { success: true };
+                }
+                
+                if (response.ok) {
+                    return await response.json();
+                } else {
+                    const errorText = await response.text();
+                    throw new Error(`HTTP ${response.status}: ${errorText}`);
+                }
+            } catch (error) {
+                console.error('API Error:', error);
+                throw error;
+            }
+        }
+
+        async function apiPut(url, data) {
+            try {
+                const response = await fetch(`/api${url}`, {
+                    method: 'PUT',
+                    headers: getAuthHeaders(),
+                    body: JSON.stringify(data)
+                });
+                
+                if (response.ok) {
+                    return await response.json();
+                } else {
+                    const errorText = await response.text();
+                    throw new Error(`HTTP ${response.status}: ${errorText}`);
+                }
+            } catch (error) {
+                console.error('API Error:', error);
+                throw error;
+            }
+        }
+
+        // Modal functions
+        function showModal(title, message) {
+            document.getElementById('modalTitle').textContent = title;
+            document.getElementById('modalMessage').textContent = message;
+            document.getElementById('customModal').classList.remove('hidden');
+        }
+
+        function hideModal() {
+            document.getElementById('customModal').classList.add('hidden');
+        }
+
+        let confirmEscHandler = null;
+        let confirmBackdropHandler = null;
+
+        function showConfirmModal(title, message, onConfirm) {
+            document.getElementById('confirmTitle').textContent = title;
+            document.getElementById('confirmMessage').textContent = message;
+            const btn = document.getElementById('confirmButton');
+            btn.onclick = onConfirm;
+            document.getElementById('confirmModal').classList.remove('hidden');
+
+            // Cerrar con Escape
+            confirmEscHandler = (e) => { if (e.key === 'Escape') hideConfirmModal(); };
+            document.addEventListener('keydown', confirmEscHandler);
+
+            // Cerrar al hacer click en el fondo
+            const modal = document.getElementById('confirmModal');
+            confirmBackdropHandler = (e) => { if (e.target === modal) hideConfirmModal(); };
+            modal.addEventListener('click', confirmBackdropHandler);
+        }
+
+        function hideConfirmModal() {
+            const modal = document.getElementById('confirmModal');
+            modal.classList.add('hidden');
+            // Quitar listeners para evitar fugas
+            if (confirmEscHandler) {
+                document.removeEventListener('keydown', confirmEscHandler);
+                confirmEscHandler = null;
+            }
+            if (confirmBackdropHandler) {
+                modal.removeEventListener('click', confirmBackdropHandler);
+                confirmBackdropHandler = null;
+            }
+        }
+
+        // Login helpers
+        function showLoginModal() {
+            document.getElementById('loginModal').classList.remove('hidden');
+        }
+        function hideLoginModal() {
+            document.getElementById('loginModal').classList.add('hidden');
+            const f = document.getElementById('loginForm'); if (f) f.reset();
+        }
+        document.addEventListener('DOMContentLoaded', () => {
+            const form = document.getElementById('loginForm');
+            if (form) {
+                form.addEventListener('submit', async (e) => {
+                    e.preventDefault();
+                    const email = document.getElementById('loginEmail').value.trim();
+                    const password = document.getElementById('loginPassword').value;
+                    const ok = await login(email, password);
+                    if (ok) {
+                        hideLoginModal();
+                        showModal('Éxito', 'Sesión iniciada correctamente');
+                        // recargar datos si hay cargadores en páginas
+                        if (typeof loadDashboardData === 'function') loadDashboardData();
+                        if (typeof loadProjectsData === 'function') loadProjectsData();
+                        if (typeof loadTasksData === 'function') loadTasksData();
+                    } else {
+                        showModal('Error', 'No se pudo iniciar sesión. Verifica tus credenciales.');
+                    }
+                });
+            }
+        });
+
+        // Theme helpers
+        function applyTheme(theme) {
+            const body = document.body;
+            const lightButton = document.getElementById('lightThemeBtn');
+            const darkButton = document.getElementById('darkThemeBtn');
+            const isDark = theme === 'dark';
+
+            body.classList.toggle('dark', isDark);
+
+            if (isDark) {
+                if (lightButton) lightButton.classList.remove('text-[#1F2937]', 'bg-white', 'shadow-sm');
+                if (lightButton) lightButton.classList.add('text-[#9CA3AF]');
+                if (darkButton) darkButton.classList.remove('text-[#6B7280]');
+                if (darkButton) darkButton.classList.add('text-white', 'bg-[#374151]');
+            } else {
+                if (lightButton) lightButton.classList.remove('text-[#9CA3AF]');
+                if (lightButton) lightButton.classList.add('text-[#1F2937]', 'bg-white', 'shadow-sm');
+                if (darkButton) darkButton.classList.remove('text-white', 'bg-[#374151]');
+                if (darkButton) darkButton.classList.add('text-[#6B7280]');
+            }
+        }
+
+        function toggleTheme() {
+            const body = document.body;
+            const nextTheme = body.classList.contains('dark') ? 'light' : 'dark';
+            localStorage.setItem('theme', nextTheme);
+            applyTheme(nextTheme);
+        }
+
+        // Estado inicial con preferencia del usuario o del sistema
+        document.addEventListener('DOMContentLoaded', () => {
+            const stored = localStorage.getItem('theme');
+            const systemPrefersDark = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
+            const initialTheme = stored || (systemPrefersDark ? 'dark' : 'light');
+            applyTheme(initialTheme);
+
+            // Si el usuario no fijó preferencia, seguir cambios del sistema
+            if (!stored && window.matchMedia) {
+                const mq = window.matchMedia('(prefers-color-scheme: dark)');
+                mq.addEventListener('change', (e) => applyTheme(e.matches ? 'dark' : 'light'));
+            }
+        });
+    </script>
+</body>
+</html> 

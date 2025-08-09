@@ -1,0 +1,49 @@
+# Django y REST Framework
+Django==4.2.7
+djangorestframework==3.14.0
+django-cors-headers==4.3.1
+django-filter==23.3
+
+# Base de datos
+psycopg2-binary==2.9.7
+ZODB==6.0
+
+# Autenticación y seguridad
+django-allauth==0.57.0
+djangorestframework-simplejwt==5.3.0
+
+# Utilidades
+python-decouple==3.8
+Pillow==10.0.1
+celery==5.3.4
+redis==5.0.1
+
+# Desarrollo y testing
+pytest==7.4.3
+pytest-django==4.7.0
+factory-boy==3.3.0
+coverage==7.3.2
+
+# Cliente CLI
+click==8.1.7
+requests==2.31.0
+rich==13.7.0
+tabulate==0.9.0
+
+# Documentación
+drf-spectacular==0.26.5
+drf-spectacular-sidecar==2025.8.1
+
+# Notificaciones
+django-notifications-hq==1.8.3
+
+# Búsqueda
+django-haystack==3.2.1
+elasticsearch==8.11.0
+
+# Validación de datos
+marshmallow==3.20.1
+
+# Utilidades adicionales
+python-dateutil==2.8.2
+pytz==2023.3 

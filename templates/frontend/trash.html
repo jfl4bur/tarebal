@@ -1,0 +1,313 @@
+{% extends 'frontend/base.html' %}
+
+{% block title %}Papelera - Tarebal{% endblock %}
+
+{% block content %}
+<div class="space-y-6">
+    <!-- Header -->
+    <div class="flex items-center justify-between">
+        <h1 class="text-2xl font-bold text-[#E0E0E0]">Papelera de Reciclaje</h1>
+        <button onclick="emptyTrash()" class="px-4 py-2 bg-[#EF4444] hover:bg-[#DC2626] text-white rounded-lg text-sm font-medium transition-colors">
+            <i class="fas fa-trash mr-2"></i>Vaciar Papelera
+        </button>
+    </div>
+
+    <!-- Tabs -->
+    <div class="flex space-x-1 bg-[#1F2937] rounded-lg p-1">
+        <button onclick="showTab('tasks')" id="tasksTab" class="flex-1 px-4 py-2 text-sm font-medium text-[#9CA3AF] hover:text-[#E0E0E0] hover:bg-[#374151] rounded-md transition-colors">
+            <i class="fas fa-tasks mr-2"></i>Tareas
+        </button>
+        <button onclick="showTab('projects')" id="projectsTab" class="flex-1 px-4 py-2 text-sm font-medium text-[#9CA3AF] hover:text-[#E0E0E0] hover:bg-[#374151] rounded-md transition-colors">
+            <i class="fas fa-project-diagram mr-2"></i>Proyectos
+        </button>
+    </div>
+
+    <!-- Tasks Tab Content -->
+    <div id="tasksTabContent" class="space-y-4">
+        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6" id="trashTasksContainer">
+            <!-- Deleted task cards will be loaded here -->
+        </div>
+    </div>
+
+    <!-- Projects Tab Content -->
+    <div id="projectsTabContent" class="space-y-4 hidden">
+        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6" id="trashProjectsContainer">
+            <!-- Deleted project cards will be loaded here -->
+        </div>
+    </div>
+</div>
+
+<script>
+let deletedTasks = [];
+let deletedProjects = [];
+let currentTab = 'tasks';
+
+// Load trash data (agregado)
+async function loadTrashData() {
+    try {
+        const res = await apiGet('/trash/');
+        if (res) {
+            deletedTasks = res.tasks || [];
+            deletedProjects = res.projects || [];
+            displayTrashData();
+        }
+    } catch (error) {
+        console.error('Error loading trash data:', error);
+        showModal('Error', 'Error al cargar la papelera');
+    }
+}
+
+// Display trash data
+function displayTrashData() {
+    if (currentTab === 'tasks') {
+        displayDeletedTasks();
+    } else {
+        displayDeletedProjects();
+    }
+}
+
+// Display deleted tasks
+function displayDeletedTasks() {
+    const container = document.getElementById('trashTasksContainer');
+    
+    if (deletedTasks.length === 0) {
+        container.innerHTML = `
+            <div class="col-span-full text-center py-12">
+                <i class="fas fa-trash text-4xl text-[#9CA3AF] mb-4"></i>
+                <h3 class="text-lg font-medium text-[#E0E0E0] mb-2">No hay tareas eliminadas</h3>
+                <p class="text-[#9CA3AF]">Las tareas eliminadas aparecerán aquí</p>
+            </div>
+        `;
+        return;
+    }
+    
+    container.innerHTML = deletedTasks.map(task => `
+        <div class="task-card bg-[#1E1E1E] rounded-lg border border-[#374151] p-6 hover:shadow-lg transition-all duration-200" data-task-id="${task.id}">
+            <div class="flex items-start justify-between mb-4">
+                <div class="flex items-center">
+                    <div class="w-10 h-10 bg-gradient-to-br from-[#EF4444] to-[#F87171] rounded-lg flex items-center justify-center mr-3">
+                        <i class="fas fa-trash text-white"></i>
+                    </div>
+                    <div>
+                        <h3 class="text-lg font-semibold text-[#E0E0E0]">${task.title}</h3>
+                        <p class="text-[#9CA3AF] text-sm">Eliminado ${new Date(task.deleted_at).toLocaleDateString()}</p>
+                    </div>
+                </div>
+            </div>
+            
+            <p class="text-[#9CA3AF] text-sm mb-4">${task.description || 'Sin descripción'}</p>
+            
+            <div class="flex items-center justify-between mb-3">
+                <span class="text-xs text-[#9CA3AF]">Proyecto: ${task.project_name || 'Sin proyecto'}</span>
+                <span class="px-2 py-1 text-xs rounded-full ${getPriorityClass(task.priority)}">${getPriorityText(task.priority)}</span>
+            </div>
+            
+            <div class="flex items-center justify-between">
+                <button onclick="restoreTask('${task.id}')" class="px-3 py-1 bg-[#10B981] hover:bg-[#059669] text-white text-xs rounded transition-colors">
+                    <i class="fas fa-undo mr-1"></i>Restaurar
+                </button>
+                <button onclick="permanentDeleteTask('${task.id}')" class="px-3 py-1 bg-[#EF4444] hover:bg-[#DC2626] text-white text-xs rounded transition-colors">
+                    <i class="fas fa-trash mr-1"></i>Eliminar
+                </button>
+            </div>
+        </div>
+    `).join('');
+}
+
+// Display deleted projects
+function displayDeletedProjects() {
+    const container = document.getElementById('trashProjectsContainer');
+    
+    if (deletedProjects.length === 0) {
+        container.innerHTML = `
+            <div class="col-span-full text-center py-12">
+                <i class="fas fa-folder-open text-4xl text-[#9CA3AF] mb-4"></i>
+                <h3 class="text-lg font-medium text-[#E0E0E0] mb-2">No hay proyectos eliminados</h3>
+                <p class="text-[#9CA3AF]">Los proyectos eliminados aparecerán aquí</p>
+            </div>
+        `;
+        return;
+    }
+    
+    container.innerHTML = deletedProjects.map(project => `
+        <div class="project-card bg-[#1E1E1E] rounded-lg border border-[#374151] p-6 hover:shadow-lg transition-all duration-200" data-project-id="${project.id}">
+            <div class="flex items-start justify-between mb-4">
+                <div class="flex items-center">
+                    <div class="w-10 h-10 bg-gradient-to-br from-[#EF4444] to-[#F87171] rounded-lg flex items-center justify-center mr-3">
+                        <i class="fas fa-trash text-white"></i>
+                    </div>
+                    <div>
+                        <h3 class="text-lg font-semibold text-[#E0E0E0]">${project.name}</h3>
+                        <p class="text-[#9CA3AF] text-sm">Eliminado ${new Date(project.deleted_at).toLocaleDateString()}</p>
+                    </div>
+                </div>
+            </div>
+            
+            <p class="text-[#9CA3AF] text-sm mb-4">${project.description || 'Sin descripción'}</p>
+            
+            <div class="flex items-center justify-between">
+                <button onclick="restoreProject('${project.id}')" class="px-3 py-1 bg-[#10B981] hover:bg-[#059669] text-white text-xs rounded transition-colors">
+                    <i class="fas fa-undo mr-1"></i>Restaurar
+                </button>
+                <button onclick="permanentDeleteProject('${project.id}')" class="px-3 py-1 bg-[#EF4444] hover:bg-[#DC2626] text-white text-xs rounded transition-colors">
+                    <i class="fas fa-trash mr-1"></i>Eliminar
+                </button>
+            </div>
+        </div>
+    `).join('');
+}
+
+// Helper functions
+function getPriorityClass(priority) {
+    const classes = {
+        'low': 'priority-low',
+        'medium': 'priority-medium',
+        'high': 'priority-high',
+        'urgent': 'priority-high'
+    };
+    return classes[priority] || 'priority-medium';
+}
+
+function getPriorityText(priority) {
+    const texts = {
+        'low': 'Baja',
+        'medium': 'Media',
+        'high': 'Alta',
+        'urgent': 'Urgente'
+    };
+    return texts[priority] || priority;
+}
+
+// Tab functions
+function showTab(tabName) {
+    currentTab = tabName;
+    
+    // Update tab buttons
+    document.getElementById('tasksTab').classList.remove('bg-[#374151]', 'text-[#E0E0E0]');
+    document.getElementById('projectsTab').classList.remove('bg-[#374151]', 'text-[#E0E0E0]');
+    document.getElementById('tasksTab').classList.add('text-[#9CA3AF]');
+    document.getElementById('projectsTab').classList.add('text-[#9CA3AF]');
+    
+    if (tabName === 'tasks') {
+        document.getElementById('tasksTab').classList.add('bg-[#374151]', 'text-[#E0E0E0]');
+        document.getElementById('tasksTab').classList.remove('text-[#9CA3AF]');
+        document.getElementById('tasksTabContent').classList.remove('hidden');
+        document.getElementById('projectsTabContent').classList.add('hidden');
+    } else {
+        document.getElementById('projectsTab').classList.add('bg-[#374151]', 'text-[#E0E0E0]');
+        document.getElementById('projectsTab').classList.remove('text-[#9CA3AF]');
+        document.getElementById('projectsTabContent').classList.remove('hidden');
+        document.getElementById('tasksTabContent').classList.add('hidden');
+    }
+    
+    displayTrashData();
+}
+
+// Restore functions
+async function restoreTask(taskId) {
+    try {
+        const result = await apiPost(`/tasks/${taskId}/restore/`, {});
+        console.log('Restore task result:', result);
+        
+        if (result) {
+            showModal('Éxito', 'Tarea restaurada exitosamente');
+            setTimeout(() => {
+                hideModal();
+                loadTrashData();
+            }, 2000);
+        } else {
+            showModal('Error', 'Error al restaurar la tarea');
+        }
+    } catch (error) {
+        console.error('Restore task error:', error);
+        showModal('Error', 'Error al restaurar la tarea: ' + error.message);
+    }
+}
+
+async function restoreProject(projectId) {
+    try {
+        const result = await apiPost(`/projects/${projectId}/restore/`, {});
+        console.log('Restore project result:', result);
+        
+        if (result) {
+            showModal('Éxito', 'Proyecto restaurado exitosamente');
+            setTimeout(() => {
+                hideModal();
+                loadTrashData();
+            }, 2000);
+        } else {
+            showModal('Error', 'Error al restaurar el proyecto');
+        }
+    } catch (error) {
+        console.error('Restore project error:', error);
+        showModal('Error', 'Error al restaurar el proyecto: ' + error.message);
+    }
+}
+
+// Permanent delete functions
+async function permanentDeleteTask(taskId) {
+    showConfirmModal(
+        'Eliminar Permanentemente',
+        '¿Estás seguro de que quieres eliminar esta tarea permanentemente? Esta acción no se puede deshacer.',
+        () => { void (async () => {
+            try {
+                // Ejecutar la eliminación y luego cerrar: si hay lag, cerramos tras respuesta
+                const result = await apiDelete(`/tasks/${taskId}/permanent_delete/`);
+                hideConfirmModal();
+                console.log('Permanent delete task result:', result);
+                if (!result || result.success) {
+                    showModal('Éxito', 'Tarea eliminada permanentemente');
+                    setTimeout(() => { hideModal(); loadTrashData(); }, 1200);
+                } else {
+                    showModal('Error', 'Error al eliminar la tarea');
+                }
+            } catch (error) {
+                hideConfirmModal();
+                console.error('Permanent delete task error:', error);
+                showModal('Error', 'Error al eliminar la tarea: ' + error.message);
+            }
+        })(); }
+    );
+}
+
+async function permanentDeleteProject(projectId) {
+    showConfirmModal(
+        'Eliminar Permanentemente',
+        '¿Estás seguro de que quieres eliminar este proyecto permanentemente? Esta acción no se puede deshacer.',
+        () => { void (async () => {
+            try {
+                const result = await apiDelete(`/projects/${projectId}/permanent_delete/`);
+                hideConfirmModal();
+                console.log('Permanent delete project result:', result);
+                if (!result || result.success) {
+                    showModal('Éxito', 'Proyecto eliminado permanentemente');
+                    setTimeout(() => { hideModal(); loadTrashData(); }, 1200);
+                } else {
+                    showModal('Error', 'Error al eliminar el proyecto');
+                }
+            } catch (error) {
+                hideConfirmModal();
+                console.error('Permanent delete project error:', error);
+                showModal('Error', 'Error al eliminar el proyecto: ' + error.message);
+            }
+        })(); }
+    );
+}
+
+// Empty trash function
+function emptyTrash() {
+    showConfirmModal(
+        'Vaciar Papelera',
+        '¿Estás seguro de que quieres eliminar permanentemente todos los elementos de la papelera? Esta acción no se puede deshacer.',
+        () => {
+            showModal('En Desarrollo', 'Función de vaciar papelera en desarrollo');
+        }
+    );
+}
+
+// Initialize
+document.addEventListener('DOMContentLoaded', function() {
+    loadTrashData();
+});
+</script>
+{% endblock %} 

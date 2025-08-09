@@ -1,0 +1,416 @@
+{% extends 'frontend/base.html' %}
+
+{% block title %}Proyectos - Tarebal{% endblock %}
+
+{% block content %}
+<!-- Header -->
+<div class="flex items-center justify-between mb-6">
+    <h2 class="text-2xl font-bold text-[#E0E0E0]">Proyectos</h2>
+    <button onclick="showCreateProjectModal()" class="btn-primary px-4 py-2 rounded-lg text-sm font-medium flex items-center">
+        <span class="material-icons mr-2">add</span>
+        Nuevo Proyecto
+    </button>
+</div>
+
+<!-- Projects Grid -->
+<div id="projectsContainer" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6">
+    <!-- Projects will be loaded here -->
+</div>
+
+<!-- Create Project Modal -->
+<div id="createProjectModal" class="modal fixed inset-0 z-50 hidden">
+    <div class="flex items-center justify-center min-h-screen p-4">
+        <div class="modal-content rounded-lg shadow-xl max-w-md w-full">
+            <div class="p-6">
+                <h3 class="text-lg font-semibold text-[#E0E0E0] mb-4">Crear Nuevo Proyecto</h3>
+                <form id="createProjectForm" class="space-y-4">
+                    <div>
+                        <label class="block text-sm font-medium text-[#D1D5DB] mb-2">Nombre del Proyecto</label>
+                        <input type="text" id="projectName" required class="w-full px-3 py-2 bg-[#1F2937] border border-[#374151] rounded-lg text-[#E0E0E0] placeholder-[#9CA3AF] focus:outline-none focus:ring-2 focus:ring-[#2563EB]">
+                    </div>
+                    <div>
+                        <label class="block text-sm font-medium text-[#D1D5DB] mb-2">Descripción</label>
+                        <textarea id="projectDescription" rows="3" class="w-full px-3 py-2 bg-[#1F2937] border border-[#374151] rounded-lg text-[#E0E0E0] placeholder-[#9CA3AF] focus:outline-none focus:ring-2 focus:ring-[#2563EB]"></textarea>
+                    </div>
+                    <div>
+                        <label class="block text-sm font-medium text-[#D1D5DB] mb-2">Estado</label>
+                        <select id="projectStatus" class="w-full px-3 py-2 bg-[#1F2937] border border-[#374151] rounded-lg text-[#E0E0E0] focus:outline-none focus:ring-2 focus:ring-[#2563EB]">
+                            <option value="active">Activo</option>
+                            <option value="completed">Completado</option>
+                            <option value="on_hold">En Pausa</option>
+                            <option value="cancelled">Cancelado</option>
+                        </select>
+                    </div>
+                    <div class="flex justify-end space-x-3">
+                        <button type="button" onclick="hideCreateProjectModal()" class="px-4 py-2 text-sm font-medium text-[#9CA3AF] hover:text-[#E0E0E0] hover:bg-[#374151] rounded-lg transition-colors">
+                            Cancelar
+                        </button>
+                        <button type="submit" class="btn-primary px-4 py-2 rounded-lg text-sm font-medium">
+                            Crear Proyecto
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Edit Project Modal -->
+<div id="editProjectModal" class="modal fixed inset-0 z-50 hidden">
+    <div class="flex items-center justify-center min-h-screen p-4">
+        <div class="modal-content rounded-lg shadow-xl max-w-md w-full">
+            <div class="p-6">
+                <h3 class="text-lg font-semibold text-[#E0E0E0] mb-4">Editar Proyecto</h3>
+                <form id="editProjectForm" class="space-y-4">
+                    <input type="hidden" id="editProjectId">
+                    <div>
+                        <label class="block text-sm font-medium text-[#D1D5DB] mb-2">Nombre del Proyecto</label>
+                        <input type="text" id="editProjectName" required class="w-full px-3 py-2 bg-[#1F2937] border border-[#374151] rounded-lg text-[#E0E0E0] placeholder-[#9CA3AF] focus:outline-none focus:ring-2 focus:ring-[#2563EB]">
+                    </div>
+                    <div>
+                        <label class="block text-sm font-medium text-[#D1D5DB] mb-2">Descripción</label>
+                        <textarea id="editProjectDescription" rows="3" class="w-full px-3 py-2 bg-[#1F2937] border border-[#374151] rounded-lg text-[#E0E0E0] placeholder-[#9CA3AF] focus:outline-none focus:ring-2 focus:ring-[#2563EB]"></textarea>
+                    </div>
+                    <div>
+                        <label class="block text-sm font-medium text-[#D1D5DB] mb-2">Estado</label>
+                        <select id="editProjectStatus" class="w-full px-3 py-2 bg-[#1F2937] border border-[#374151] rounded-lg text-[#E0E0E0] focus:outline-none focus:ring-2 focus:ring-[#2563EB]">
+                            <option value="active">Activo</option>
+                            <option value="completed">Completado</option>
+                            <option value="on_hold">En Pausa</option>
+                            <option value="cancelled">Cancelado</option>
+                        </select>
+                    </div>
+                    <div class="flex justify-end space-x-3">
+                        <button type="button" onclick="hideEditProjectModal()" class="px-4 py-2 text-sm font-medium text-[#9CA3AF] hover:text-[#E0E0E0] hover:bg-[#374151] rounded-lg transition-colors">
+                            Cancelar
+                        </button>
+                        <button type="submit" class="btn-primary px-4 py-2 rounded-lg text-sm font-medium">
+                            Guardar Cambios
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+let allProjects = [];
+
+// Load projects data
+async function loadProjectsData() {
+    try {
+        const response = await apiGet('/projects/');
+        if (response) {
+            allProjects = response.results || response;
+            displayProjects();
+        }
+    } catch (error) {
+        console.error('Error loading projects:', error);
+        showModal('Error', 'Error al cargar los proyectos');
+    }
+}
+
+// Display projects in grid
+function displayProjects() {
+    const container = document.getElementById('projectsContainer');
+    
+    if (allProjects.length === 0) {
+        container.innerHTML = `
+            <div class="col-span-full text-center py-12">
+                <span class="material-icons text-4xl text-[#9CA3AF] mb-4">folder_open</span>
+                <h3 class="text-lg font-medium text-[#E0E0E0] mb-2">No hay proyectos</h3>
+                <p class="text-[#9CA3AF]">Crea tu primer proyecto para comenzar</p>
+            </div>
+        `;
+        return;
+    }
+    
+    container.innerHTML = allProjects.map(project => createProjectCard(project)).join('');
+}
+
+// Create project card HTML
+function createProjectCard(project) {
+    const statusClass = getStatusClass(project.status);
+    const statusText = getStatusText(project.status);
+    
+    return `
+        <div class="card p-6 rounded-lg" data-project-id="${project.id}">
+            <div class="flex justify-between items-start mb-4">
+                <div class="flex-1">
+                    <h3 class="text-lg font-semibold text-[#E0E0E0] mb-2">${project.name}</h3>
+                    <p class="text-sm text-[#9CA3AF] mb-3">${project.description || 'Sin descripción'}</p>
+                    <div class="flex items-center space-x-2 mb-4">
+                        <span class="text-xs font-medium px-2 py-1 rounded ${statusClass}">${statusText}</span>
+                        <span class="text-xs text-[#9CA3AF]">${project.tasks_count || 0} tareas</span>
+                    </div>
+                </div>
+                <div class="flex items-center space-x-1">
+                    <button onclick="openShareModal('${project.id}', '${project.name.replace(/"/g, '&quot;')}')" class="text-[#9CA3AF] hover:text-[#10B981] transition-colors">
+                        <span class="material-icons text-sm">share</span>
+                    </button>
+                    <button onclick="editProject('${project.id}')" class="text-[#9CA3AF] hover:text-[#2563EB] transition-colors">
+                        <span class="material-icons text-sm">edit</span>
+                    </button>
+                    <button onclick="deleteProject('${project.id}')" class="text-[#9CA3AF] hover:text-[#EF4444] transition-colors">
+                        <span class="material-icons text-sm">delete</span>
+                    </button>
+                </div>
+            </div>
+            
+<!-- Share Project Modal -->
+<div id="shareProjectModal" class="modal fixed inset-0 z-50 hidden">
+    <div class="flex items-center justify-center min-h-screen p-4">
+        <div class="modal-content rounded-lg shadow-xl max-w-md w-full">
+            <div class="p-6">
+                <h3 id="shareProjectTitle" class="text-lg font-semibold text-[#E0E0E0] mb-4">Compartir Proyecto</h3>
+                <div class="space-y-4">
+                    <div>
+                        <label class="block text-sm font-medium text-[#D1D5DB] mb-2">Usuario (UUID, email o username)</label>
+                        <input type="text" id="shareUserId" placeholder="p.ej. usuario@dominio.com" class="w-full px-3 py-2 bg-[#1F2937] border border-[#374151] rounded-lg text-[#E0E0E0] placeholder-[#9CA3AF]">
+                    </div>
+                    <div>
+                        <label class="block text-sm font-medium text-[#D1D5DB] mb-2">Permiso</label>
+                        <select id="sharePermission" class="w-full px-3 py-2 bg-[#1F2937] border border-[#374151] rounded-lg text-[#E0E0E0]">
+                            <option value="viewer">Solo lectura</option>
+                            <option value="editor">Editor</option>
+                            <option value="admin">Administrador</option>
+                        </select>
+                    </div>
+                    <div class="flex justify-end space-x-3">
+                        <button type="button" onclick="hideShareModal()" class="px-4 py-2 text-sm font-medium text-[#9CA3AF] hover:text-[#E0E0E0] hover:bg-[#374151] rounded-lg transition-colors">Cancelar</button>
+                        <button type="button" onclick="addCollaborator()" class="btn-primary px-4 py-2 rounded-lg text-sm font-medium">Añadir</button>
+                    </div>
+                </div>
+                <div class="mt-6">
+                    <h4 class="text-sm font-semibold text-[#D1D5DB] mb-2">Colaboradores</h4>
+                    <div id="collaboratorsList" class="space-y-2 text-sm text-[#9CA3AF]"></div>
+                </div>
+            </div>
+        </div>
+    </div>
+    <input type="hidden" id="shareProjectId">
+</div>
+            <div class="flex items-center justify-between text-sm text-[#9CA3AF]">
+                <span>Creado: ${new Date(project.created_at).toLocaleDateString()}</span>
+                <span>Actualizado: ${new Date(project.updated_at).toLocaleDateString()}</span>
+            </div>
+        </div>
+    `;
+}
+
+// Helper functions
+function getStatusClass(status) {
+    const classes = {
+        'active': 'bg-[#10B981] text-white',
+        'completed': 'bg-[#2563EB] text-white',
+        'on_hold': 'bg-[#EAB308] text-white',
+        'cancelled': 'bg-[#EF4444] text-white'
+    };
+    return classes[status] || 'bg-[#6B7280] text-white';
+}
+
+function getStatusText(status) {
+    const texts = {
+        'active': 'Activo',
+        'completed': 'Completado',
+        'on_hold': 'En Pausa',
+        'cancelled': 'Cancelado'
+    };
+    return texts[status] || status;
+}
+
+// Modal functions
+function showCreateProjectModal() {
+    document.getElementById('createProjectModal').classList.remove('hidden');
+}
+
+function hideCreateProjectModal() {
+    document.getElementById('createProjectModal').classList.add('hidden');
+    document.getElementById('createProjectForm').reset();
+}
+
+function showEditProjectModal(projectId) {
+    const project = allProjects.find(p => p.id === projectId);
+    if (!project) {
+        showModal('Error', 'Proyecto no encontrado');
+        return;
+    }
+    
+    // Populate form fields
+    document.getElementById('editProjectId').value = project.id;
+    document.getElementById('editProjectName').value = project.name;
+    document.getElementById('editProjectDescription').value = project.description || '';
+    document.getElementById('editProjectStatus').value = project.status;
+    
+    document.getElementById('editProjectModal').classList.remove('hidden');
+}
+
+function hideEditProjectModal() {
+    document.getElementById('editProjectModal').classList.add('hidden');
+    document.getElementById('editProjectForm').reset();
+}
+
+// Handle create project form submission
+async function handleCreateProjectFormSubmit(event) {
+    event.preventDefault();
+    
+    const formData = {
+        name: document.getElementById('projectName').value,
+        description: document.getElementById('projectDescription').value,
+        status: document.getElementById('projectStatus').value
+    };
+    
+    try {
+        const response = await apiPost('/projects/', formData);
+        if (response) {
+            hideCreateProjectModal();
+            loadProjectsData();
+            showSuccessMessage('Proyecto creado exitosamente');
+        }
+    } catch (error) {
+        console.error('Error creating project:', error);
+        showErrorMessage('Error al crear proyecto');
+    }
+}
+
+// Handle edit project form submission
+async function handleEditProjectFormSubmit(event) {
+    event.preventDefault();
+    
+    const projectId = document.getElementById('editProjectId').value;
+    const formData = {
+        name: document.getElementById('editProjectName').value,
+        description: document.getElementById('editProjectDescription').value,
+        status: document.getElementById('editProjectStatus').value
+    };
+    
+    try {
+        const response = await apiPut(`/projects/${projectId}/`, formData);
+        if (response) {
+            hideEditProjectModal();
+            loadProjectsData();
+            showSuccessMessage('Proyecto actualizado exitosamente');
+        }
+    } catch (error) {
+        console.error('Error updating project:', error);
+        showErrorMessage('Error al actualizar proyecto');
+    }
+}
+
+// Form handlers
+document.getElementById('createProjectForm').addEventListener('submit', handleCreateProjectFormSubmit);
+document.getElementById('editProjectForm').addEventListener('submit', handleEditProjectFormSubmit);
+
+// Project actions
+function editProject(projectId) {
+    showEditProjectModal(projectId);
+}
+
+function deleteProject(projectId) {
+    showConfirmModal(
+        'Eliminar Proyecto',
+        '¿Estás seguro de que quieres eliminar este proyecto? Se moverá a la papelera de reciclaje.',
+        () => performDeleteProject(projectId)
+    );
+}
+
+async function performDeleteProject(projectId) {
+    // Cerrar el modal de confirmación al confirmar
+    if (typeof hideConfirmModal === 'function') hideConfirmModal();
+    try {
+        const result = await apiDelete(`/projects/${projectId}/`);
+        console.log('Delete project result:', result);
+        
+        if (result && (result.success || result.message)) {
+            showModal('Éxito', 'Proyecto eliminado exitosamente');
+            setTimeout(() => {
+                hideModal();
+                loadProjectsData();
+            }, 2000);
+        } else {
+            showModal('Error', 'Error al eliminar el proyecto');
+        }
+    } catch (error) {
+        console.error('Delete project error:', error);
+        showModal('Error', 'Error al eliminar el proyecto: ' + error.message);
+    }
+}
+
+// Success and error message functions
+function showSuccessMessage(message) {
+    showModal('Éxito', message);
+    setTimeout(() => { try { hideModal(); } catch(e){} }, 1200);
+}
+
+function showErrorMessage(message) {
+    showModal('Error', message);
+}
+
+// Initialize
+document.addEventListener('DOMContentLoaded', function() {
+    loadProjectsData();
+});
+
+// Share modal logic
+function openShareModal(projectId, projectName) {
+    document.getElementById('shareProjectId').value = projectId;
+    document.getElementById('shareProjectTitle').textContent = `Compartir: ${projectName}`;
+    document.getElementById('shareProjectModal').classList.remove('hidden');
+    loadCollaborators();
+}
+
+function hideShareModal() {
+    document.getElementById('shareProjectModal').classList.add('hidden');
+}
+
+async function loadCollaborators() {
+    const projectId = document.getElementById('shareProjectId').value;
+    const list = document.getElementById('collaboratorsList');
+    list.innerHTML = '<div class="text-[#9CA3AF]">Cargando...</div>';
+    try {
+        const data = await apiGet(`/projects/${projectId}/collaborators/`);
+        list.innerHTML = (data || []).map(c => `
+            <div class="flex items-center justify-between bg-[#1F2937] border border-[#374151] rounded p-2">
+                <span>${c.user_email || c.user} - ${c.permission}</span>
+                <button class="text-[#EF4444] hover:text-white" onclick="removeCollaborator('${c.user}')"><span class="material-icons text-sm">close</span></button>
+            </div>
+        `).join('');
+    } catch (e) {
+        list.innerHTML = '<div class="text-[#EF4444]">Error al cargar colaboradores</div>';
+    }
+}
+
+async function addCollaborator() {
+    const projectId = document.getElementById('shareProjectId').value;
+    const user = document.getElementById('shareUserId').value.trim();
+    const permission = document.getElementById('sharePermission').value;
+    if (!user) { showErrorMessage('Usuario requerido'); return; }
+    try {
+        const body = user.includes('@') ? { email: user, permission } : { user, permission };
+        const result = await apiPost(`/projects/${projectId}/collaborators/`, body);
+        document.getElementById('shareUserId').value = '';
+        await loadCollaborators();
+        showSuccessMessage('Colaborador añadido');
+    } catch (e) {
+        showErrorMessage('No se pudo añadir colaborador');
+    }
+}
+
+async function removeCollaborator(user) {
+    const projectId = document.getElementById('shareProjectId').value;
+    try {
+        const body = user.includes && user.includes('@') ? { email: user } : { user };
+        await fetch(`/api/projects/${projectId}/collaborators/`, {
+            method: 'DELETE',
+            headers: getAuthHeaders(),
+            body: JSON.stringify(body)
+        });
+        await loadCollaborators();
+        showSuccessMessage('Colaborador eliminado');
+    } catch (e) {
+        showErrorMessage('No se pudo eliminar colaborador');
+    }
+}
+</script>
+{% endblock %} 
